@@ -10,7 +10,7 @@
 void ULicensePlateUserWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
-	if (EditableTextPlate) EditableTextPlate->OnTextCommitted.AddDynamic(this, &ThisClass::HandleCommitted);
+	if (IsValid(EditableTextPlate)) EditableTextPlate->OnTextCommitted.AddDynamic(this, &ThisClass::HandleCommitted);
 }
 
 void ULicensePlateUserWidget::SetVM(UCarBuildVM* InVM)
@@ -28,26 +28,26 @@ void ULicensePlateUserWidget::NativeDestruct()
 
 void ULicensePlateUserWidget::Refresh()
 {
-	if (!VM) return;
-	if (EditableTextPlate && !EditableTextPlate->HasKeyboardFocus())
+	if (!IsValid(VM)) return;
+	if (IsValid(EditableTextPlate) && !EditableTextPlate->HasKeyboardFocus())
 		EditableTextPlate->SetText(VM->GetPlateNumber());
-	if (TextCountryCode) TextCountryCode->SetText(VM->GetPlateCountryCode());
+	if (IsValid(TextCountryCode)) TextCountryCode->SetText(VM->GetPlateCountryCode());
 }
 
 void ULicensePlateUserWidget::SetEditAction(const FDataTableRowHandle& InAction)
 {
-	if (EditKey) EditKey->SetInputAction(InAction);
+	if (IsValid(EditKey)) EditKey->SetInputAction(InAction);
 }
 
 void ULicensePlateUserWidget::BeginEdit()
 {
-	if (EditableTextPlate) EditableTextPlate->SetKeyboardFocus();
+	if (IsValid(EditableTextPlate)) EditableTextPlate->SetKeyboardFocus();
 }
 
 void ULicensePlateUserWidget::HandleCommitted(const FText& Text, ETextCommit::Type CommitMethod)
 {
 	UIPrint(FString::Printf(TEXT("LicensePlate committed: %s"), *Text.ToString()), FColor::Yellow);
-	if (!VM) return;
+	if (!IsValid(VM)) return;
 	if (CommitMethod == ETextCommit::OnCleared) { Refresh(); return; }
 	FString S = Text.ToString().ToUpper().TrimStartAndEnd().Left(MaxLength);
 	VM->SetPlateNumber(FText::FromString(S)); // View -> VM

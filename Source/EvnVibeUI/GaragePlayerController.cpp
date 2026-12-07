@@ -15,18 +15,24 @@ void AGaragePlayerController::BeginPlay()
 	if (!IsLocalController()) return;
 
 	UClass* Class = ScreenClass.LoadSynchronous();
-	if (!Class)
+	if (!IsValid(Class))
 	{
 		UE_LOG(LogTemp, Error, TEXT("GaragePlayerController: ScreenClass not found"));
 		return;
 	}
 
 	Screen = CreateWidget<UCommonActivatableWidget>(this, Class);
+	if (!IsValid(Screen))
+	{
+		UE_LOG(LogTemp, Error, TEXT("GaragePlayerController: failed to create screen widget"));
+		return;
+	}
 	Screen->AddToViewport();
 	Screen->ActivateWidget();
 
 	FInputModeUIOnly Mode;
-	if (UWidget* Focus = Screen->GetDesiredFocusTarget()) Mode.SetWidgetToFocus(Focus->TakeWidget());
+	UWidget* Focus = Screen->GetDesiredFocusTarget();
+	if (IsValid(Focus)) Mode.SetWidgetToFocus(Focus->TakeWidget());
 	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	SetInputMode(Mode);
 }

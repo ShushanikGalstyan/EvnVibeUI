@@ -20,20 +20,20 @@ void UKeyHintUserWidget::SetInputAction(const FDataTableRowHandle& InAction)
 		KeyText = GetKeyboardKeyText(InputAction);
 		if (ActionText.IsEmpty()) ActionText = Row->DisplayName;
 	}
-	if (TextKey && !KeyText.IsEmpty())       TextKey->SetText(KeyText);
-	if (TextAction && !ActionText.IsEmpty()) TextAction->SetText(ActionText);
+	if (IsValid(TextKey) && !KeyText.IsEmpty())       TextKey->SetText(KeyText);
+	if (IsValid(TextAction) && !ActionText.IsEmpty()) TextAction->SetText(ActionText);
 }
 
 void UKeyHintUserWidget::SetActionText(const FText& InText)
 {
 	ActionText = InText;
-	if (TextAction) TextAction->SetText(ActionText);
+	if (IsValid(TextAction)) TextAction->SetText(ActionText);
 }
 
 void UKeyHintUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
 	if (!InputAction.IsNull()) { SetInputAction(InputAction); return; }
-	if (TextKey && !KeyText.IsEmpty())       TextKey->SetText(KeyText);
-	if (TextAction && !ActionText.IsEmpty()) TextAction->SetText(ActionText);
+	if (IsValid(TextKey) && !KeyText.IsEmpty())       TextKey->SetText(KeyText);
+	if (IsValid(TextAction) && !ActionText.IsEmpty()) TextAction->SetText(ActionText);
 }

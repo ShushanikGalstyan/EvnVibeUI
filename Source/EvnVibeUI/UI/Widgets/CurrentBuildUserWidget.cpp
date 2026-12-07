@@ -9,7 +9,7 @@ void UCurrentBuildUserWidget::SetVM(UCarBuildVM* InVM)
 	EvnMVVM::UnbindAll(VM, this);
 	VM = InVM;
 	EvnMVVM::BindAll(VM, this, [this] { Refresh(); });
-	if (LicensePlateUserWidget) LicensePlateUserWidget->SetVM(InVM);
+	if (IsValid(LicensePlateUserWidget)) LicensePlateUserWidget->SetVM(InVM);
 }
 
 void UCurrentBuildUserWidget::NativeDestruct()
@@ -20,10 +20,10 @@ void UCurrentBuildUserWidget::NativeDestruct()
 
 void UCurrentBuildUserWidget::Refresh()
 {
-	if (!VM) return;
-	if (TextBuildIndex) TextBuildIndex->SetText(VM->GetBuildIndex());
-	if (TextCarName)    TextCarName->SetText(VM->GetCarName());
-	if (TextCarClass)   TextCarClass->SetText(VM->GetCarClass());
-	if (TextCountry)    TextCountry->SetText(VM->GetCountry());
-	if (TextRating)     TextRating->SetText(VM->GetRating());
+	if (!IsValid(VM)) return;
+	if (IsValid(TextBuildIndex)) TextBuildIndex->SetText(VM->GetBuildIndex());
+	if (IsValid(TextCarName))    TextCarName->SetText(VM->GetCarName());
+	if (IsValid(TextCarClass))   TextCarClass->SetText(VM->GetCarClass());
+	if (IsValid(TextCountry))    TextCountry->SetText(VM->GetCountry());
+	if (IsValid(TextRating))     TextRating->SetText(VM->GetRating());
 }

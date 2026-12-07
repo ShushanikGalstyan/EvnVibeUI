@@ -37,7 +37,7 @@ static FString FormatWithCommas(double Value, int32 Decimals)
 
 void UStatUserWidget::Refresh()
 {
-	if (!VM || !TextValue) return;
+	if (!IsValid(VM) || !IsValid(TextValue)) return;
 
 	switch (Stat)
 	{

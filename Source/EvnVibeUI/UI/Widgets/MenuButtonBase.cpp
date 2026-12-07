@@ -78,11 +78,11 @@ void UMenuButtonBase::NativeOnDeselected(bool bBroadcast)
 void UMenuButtonBase::UpdateSelectionVisuals()
 {
 	const bool bIsSelectedNow = GetSelected();
-	if (ImageArrow)
+	if (IsValid(ImageArrow))
 	{
 		ImageArrow->SetVisibility(bIsSelectedNow ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	}
-	if (TextLabel)
+	if (IsValid(TextLabel))
 	{
 		TextLabel->SetColorAndOpacity(FSlateColor(bIsSelectedNow ? SelectedTextColor : NormalTextColor));
 	}

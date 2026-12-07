@@ -66,20 +66,20 @@ void UGarageUserWidget::NativeOnInitialized()
 	CarBuildVM->SetPlateCountryCode(LOCTEXT("PlateCC", "AM"));
 
 	// --- VMs -> Views
-	if (MoneyStatUserWidget)      MoneyStatUserWidget->SetVM(GarageVM);
-	if (ReputationStatUserWidget) ReputationStatUserWidget->SetVM(GarageVM);
-	if (FollowersStatUserWidget)  FollowersStatUserWidget->SetVM(GarageVM);
-	if (RepairButtonBase)   RepairButtonBase->SetVM(RepairVM);
-	if (CarWashButtonBase)  CarWashButtonBase->SetVM(CarWashVM);
-	if (CurrentBuildUserWidget)   CurrentBuildUserWidget->SetVM(CarBuildVM);
+	if (IsValid(MoneyStatUserWidget))      MoneyStatUserWidget->SetVM(GarageVM);
+	if (IsValid(ReputationStatUserWidget)) ReputationStatUserWidget->SetVM(GarageVM);
+	if (IsValid(FollowersStatUserWidget))  FollowersStatUserWidget->SetVM(GarageVM);
+	if (IsValid(RepairButtonBase))   RepairButtonBase->SetVM(RepairVM);
+	if (IsValid(CarWashButtonBase))  CarWashButtonBase->SetVM(CarWashVM);
+	if (IsValid(CurrentBuildUserWidget))   CurrentBuildUserWidget->SetVM(CarBuildVM);
 
 	// --- Input
-	if (RideButtonBase)      RideButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleRideClicked);
-	if (SwapCarButtonBase)   SwapCarButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleSwapCarClicked);
-	if (CustomizeButtonBase) CustomizeButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCustomizeClicked);
-	if (SellCarButtonBase)   SellCarButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleSellCarClicked);
-	if (RepairButtonBase)    RepairButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleRepairClicked);
-	if (CarWashButtonBase)    CarWashButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCarWashClicked);
+	if (IsValid(RideButtonBase))      RideButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleRideClicked);
+	if (IsValid(SwapCarButtonBase))   SwapCarButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleSwapCarClicked);
+	if (IsValid(CustomizeButtonBase)) CustomizeButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCustomizeClicked);
+	if (IsValid(SellCarButtonBase))   SellCarButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleSellCarClicked);
+	if (IsValid(RepairButtonBase))    RepairButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleRepairClicked);
+	if (IsValid(CarWashButtonBase))    CarWashButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCarWashClicked);
 
 	// --- Common input: E = select focused button, ESC = ride / exit, P = edit plate
 	static const TCHAR* DefaultTablePath = TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions");
@@ -89,7 +89,7 @@ void UGarageUserWidget::NativeOnInitialized()
 	}
 	for (UCommonButtonBase* B : TArray<UCommonButtonBase*>{ RideButtonBase, SwapCarButtonBase, CustomizeButtonBase, SellCarButtonBase, RepairButtonBase, CarWashButtonBase })
 	{
-		if (!B) continue;
+		if (!IsValid(B)) continue;
 		B->OnHovered().AddWeakLambda(this, [this, B] { HandleButtonFocused(B); });
 		B->OnFocusReceived().AddWeakLambda(this, [this, B] { HandleButtonFocused(B); });
 	}
@@ -102,9 +102,9 @@ void UGarageUserWidget::NativeOnInitialized()
 	if (!EditPlateAction.IsNull())
 		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(EditPlateAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleEditPlateAction))));
 
-	if (SelectKey) SelectKey->SetInputAction(SelectAction);
-	if (ExitKey)   ExitKey->SetInputAction(BackAction);
-	if (CurrentBuildUserWidget && CurrentBuildUserWidget->GetLicensePlate())
+	if (IsValid(SelectKey)) SelectKey->SetInputAction(SelectAction);
+	if (IsValid(ExitKey))   ExitKey->SetInputAction(BackAction);
+	if (IsValid(CurrentBuildUserWidget) && IsValid(CurrentBuildUserWidget->GetLicensePlate()))
 		CurrentBuildUserWidget->GetLicensePlate()->SetEditAction(EditPlateAction);
 
 	MenuSelectedHandle = UMenuButtonBase::OnAnyMenuButtonSelected.AddUObject(this, &ThisClass::HandleMenuButtonSelected);
@@ -114,7 +114,7 @@ void UGarageUserWidget::NativeOnActivated()
 {
 	Super::NativeOnActivated();
 	// RIDE is always the selected one when the screen opens.
-	if (RideButtonBase)
+	if (IsValid(RideButtonBase))
 	{
 		RideButtonBase->SelectExclusive();
 		HandleMenuButtonSelected(RideButtonBase);
@@ -131,18 +131,18 @@ UMenuButtonBase* UGarageUserWidget::GetSelectedMenuButton() const
 {
 	for (UMenuButtonBase* B : { RideButtonBase.Get(), SwapCarButtonBase.Get(), CustomizeButtonBase.Get(), SellCarButtonBase.Get() })
 	{
-		if (B && B->GetSelected()) return B;
+		if (IsValid(B) && B->GetSelected()) return B;
 	}
 	return nullptr;
 }
 
 void UGarageUserWidget::HandleMenuButtonSelected(UMenuButtonBase* Button)
 {
-	if (!Button || (Button != RideButtonBase && Button != SwapCarButtonBase && Button != CustomizeButtonBase && Button != SellCarButtonBase))
+	if (!IsValid(Button) || (Button != RideButtonBase && Button != SwapCarButtonBase && Button != CustomizeButtonBase && Button != SellCarButtonBase))
 	{
 		return; // not one of this screen's buttons
 	}
-	if (ExitKey)
+	if (IsValid(ExitKey))
 	{
 		ExitKey->SetActionText(FText::Format(INVTEXT("{0} / Exit Garage"), FText::FromString(ToTitleCase(Button->GetLabel().ToString()))));
 	}
@@ -169,14 +169,14 @@ void UGarageUserWidget::HandleSelectAction()
 void UGarageUserWidget::HandleBackAction()
 {
 	UMenuButtonBase* Sel = GetSelectedMenuButton();
-	UIPrint(FString::Printf(TEXT("Input: Back [ESC] -> %s / Exit Garage"), Sel ? *ToTitleCase(Sel->GetLabel().ToString()) : TEXT("?")), FColor::Orange);
+	UIPrint(FString::Printf(TEXT("Input: Back [ESC] -> %s / Exit Garage"), IsValid(Sel) ? *ToTitleCase(Sel->GetLabel().ToString()) : TEXT("?")), FColor::Orange);
 	OnMenuAction(TEXT("ExitGarage"));
 }
 
 void UGarageUserWidget::HandleEditPlateAction()
 {
 	UIPrint(TEXT("Input: EditPlate [P] -> edit license plate"), FColor::Yellow);
-	if (CurrentBuildUserWidget && CurrentBuildUserWidget->GetLicensePlate())
+	if (IsValid(CurrentBuildUserWidget) && IsValid(CurrentBuildUserWidget->GetLicensePlate()))
 		CurrentBuildUserWidget->GetLicensePlate()->BeginEdit();
 }
 
@@ -187,25 +187,25 @@ UWidget* UGarageUserWidget::NativeGetDesiredFocusTarget() const
 
 void UGarageUserWidget::HandleRideClicked()
 {
-	if (RideButtonBase) RideButtonBase->SelectExclusive();
+	if (IsValid(RideButtonBase)) RideButtonBase->SelectExclusive();
 	UIPrint(TEXT("Button: Ride"));
 	OnMenuAction(TEXT("Ride"));
 }
 void UGarageUserWidget::HandleSwapCarClicked()
 {
-	if (SwapCarButtonBase) SwapCarButtonBase->SelectExclusive();
+	if (IsValid(SwapCarButtonBase)) SwapCarButtonBase->SelectExclusive();
 	UIPrint(TEXT("Button: SwapCar"));
 	OnMenuAction(TEXT("SwapCar"));
 }
 void UGarageUserWidget::HandleCustomizeClicked()
 {
-	if (CustomizeButtonBase) CustomizeButtonBase->SelectExclusive();
+	if (IsValid(CustomizeButtonBase)) CustomizeButtonBase->SelectExclusive();
 	UIPrint(TEXT("Button: Customize"));
 	OnMenuAction(TEXT("Customize"));
 }
 void UGarageUserWidget::HandleSellCarClicked()
 {
-	if (SellCarButtonBase) SellCarButtonBase->SelectExclusive();
+	if (IsValid(SellCarButtonBase)) SellCarButtonBase->SelectExclusive();
 	UIPrint(TEXT("Button: SellCar"));
 	OnMenuAction(TEXT("SellCar"));
 }
@@ -213,7 +213,7 @@ void UGarageUserWidget::HandleSellCarClicked()
 void UGarageUserWidget::HandleRepairClicked()
 {
 	UIPrint(TEXT("Button: Repair"));
-	if (GarageVM && RepairVM && GarageVM->GetMoney() >= RepairVM->GetPrice() && RepairVM->GetPercent() < 1.f)
+	if (IsValid(GarageVM) && IsValid(RepairVM) && GarageVM->GetMoney() >= RepairVM->GetPrice() && RepairVM->GetPercent() < 1.f)
 	{
 		GarageVM->SetMoney(GarageVM->GetMoney() - RepairVM->GetPrice());
 		RepairVM->SetPercent(1.f);
@@ -225,7 +225,7 @@ void UGarageUserWidget::HandleRepairClicked()
 void UGarageUserWidget::HandleCarWashClicked()
 {
 	UIPrint(TEXT("Button: CarWash"));
-	if (GarageVM && CarWashVM && GarageVM->GetMoney() >= CarWashVM->GetPrice() && CarWashVM->GetPercent() < 1.f)
+	if (IsValid(GarageVM) && IsValid(CarWashVM) && GarageVM->GetMoney() >= CarWashVM->GetPrice() && CarWashVM->GetPercent() < 1.f)
 	{
 		GarageVM->SetMoney(GarageVM->GetMoney() - CarWashVM->GetPrice());
 		CarWashVM->SetPercent(1.f);
@@ -236,8 +236,8 @@ void UGarageUserWidget::HandleCarWashClicked()
 
 void UGarageUserWidget::ShowStatusInfo(const FText& InStatus)
 {
-	if (TextStatus) TextStatus->SetText(InStatus);
-	if (ShowStatusInfoAnim) PlayAnimation(ShowStatusInfoAnim, 0.f, 1, EUMGSequencePlayMode::Forward);
+	if (IsValid(TextStatus)) TextStatus->SetText(InStatus);
+	if (IsValid(ShowStatusInfoAnim)) PlayAnimation(ShowStatusInfoAnim, 0.f, 1, EUMGSequencePlayMode::Forward);
 	UIPrint(InStatus.ToString(), FColor::Green);
 }
 

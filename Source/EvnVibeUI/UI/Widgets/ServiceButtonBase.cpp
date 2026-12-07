@@ -27,9 +27,9 @@ void UServiceButtonBase::NativeDestruct()
 
 void UServiceButtonBase::Refresh()
 {
-	if (!VM) return;
-	if (TextPrice)    TextPrice->SetText(FText::AsNumber(VM->GetPrice()));
-	if (TextPercent)  TextPercent->SetText(FormatPercent(VM->GetPercent()));
-	if (ProgressBarPercent) ProgressBarPercent->SetPercent(VM->GetPercent());
-	if (WidgetSwitcherStatus) WidgetSwitcherStatus->SetActiveWidgetIndex(VM->GetPercent() >= 1.f ? 1 : 0);
+	if (!IsValid(VM)) return;
+	if (IsValid(TextPrice))    TextPrice->SetText(FText::AsNumber(VM->GetPrice()));
+	if (IsValid(TextPercent))  TextPercent->SetText(FormatPercent(VM->GetPercent()));
+	if (IsValid(ProgressBarPercent)) ProgressBarPercent->SetPercent(VM->GetPercent());
+	if (IsValid(WidgetSwitcherStatus)) WidgetSwitcherStatus->SetActiveWidgetIndex(VM->GetPercent() >= 1.f ? 1 : 0);
 }
