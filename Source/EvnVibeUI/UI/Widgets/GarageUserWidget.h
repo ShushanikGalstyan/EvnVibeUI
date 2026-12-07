@@ -1,0 +1,98 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "CommonActivatableWidget.h"
+#include "Engine/DataTable.h"
+#include "Input/UIActionBindingHandle.h"
+#include "GarageUserWidget.generated.h"
+
+class UImage;
+class UWidgetAnimation;
+class UTextBlock;
+class UCommonButtonBase;
+class UGarageVM;
+class UServiceVM;
+class UCarBuildVM;
+class UMenuButtonBase;
+class UServiceButtonBase;
+class UStatUserWidget;
+class UCurrentBuildUserWidget;
+class UKeyHintUserWidget;
+
+UCLASS(Abstract)
+class EVNVIBEUI_API UGarageUserWidget : public UCommonActivatableWidget
+{
+	GENERATED_BODY()
+
+public:
+	UGarageUserWidget(const FObjectInitializer& ObjectInitializer);
+
+	UFUNCTION(BlueprintPure) UGarageVM* GetGarageVM() const { return GarageVM; }
+	UFUNCTION(BlueprintPure) UCarBuildVM* GetCarBuildVM() const { return CarBuildVM; }
+
+protected:
+	virtual void NativeOnInitialized() override;
+	virtual void NativeOnActivated() override;
+	virtual void NativeDestruct() override;
+	virtual UWidget* NativeGetDesiredFocusTarget() const override;
+
+	/** Selected menu button changed -> footer becomes "<LABEL> / Exit Garage". */
+	void HandleMenuButtonSelected(UMenuButtonBase* Button);
+	UMenuButtonBase* GetSelectedMenuButton() const;
+	FDelegateHandle MenuSelectedHandle;
+
+	UFUNCTION() void HandleRideClicked();
+	UFUNCTION() void HandleSwapCarClicked();
+	UFUNCTION() void HandleCustomizeClicked();
+	UFUNCTION() void HandleSellCarClicked();
+	UFUNCTION() void HandleRepairClicked();
+	UFUNCTION() void HandleCarWashClicked();
+
+	UFUNCTION(BlueprintImplementableEvent) void OnMenuAction(FName Action);
+
+	// --- Common input (CommonUI input action rows: E / ESC / P)
+	void HandleSelectAction();
+	void HandleBackAction();
+	void HandleEditPlateAction();
+	void HandleButtonFocused(UCommonButtonBase* Button);
+
+	UPROPERTY(EditAnywhere, Category = "Input") FDataTableRowHandle SelectAction;
+	UPROPERTY(EditAnywhere, Category = "Input") FDataTableRowHandle BackAction;
+	UPROPERTY(EditAnywhere, Category = "Input") FDataTableRowHandle EditPlateAction;
+
+	TArray<FUIActionBindingHandle> ActionHandles;
+	TWeakObjectPtr<UCommonButtonBase> CurrentButton;
+
+	UPROPERTY(Transient) TObjectPtr<UGarageVM> GarageVM;
+	UPROPERTY(Transient) TObjectPtr<UCarBuildVM> CarBuildVM;
+	UPROPERTY(Transient) TObjectPtr<UServiceVM> RepairVM;
+	UPROPERTY(Transient) TObjectPtr<UServiceVM> CarWashVM;
+
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> TextTitle;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> TextDrivePersonalize;
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> TextMaintenance;
+
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UStatUserWidget> MoneyStatUserWidget;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UStatUserWidget> ReputationStatUserWidget;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UStatUserWidget> FollowersStatUserWidget;
+
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UMenuButtonBase> RideButtonBase;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UMenuButtonBase> SwapCarButtonBase;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UMenuButtonBase> CustomizeButtonBase;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UMenuButtonBase> SellCarButtonBase;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UServiceButtonBase> RepairButtonBase;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UServiceButtonBase> CarWashButtonBase;
+
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCurrentBuildUserWidget> CurrentBuildUserWidget;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> SelectKey;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> ExitKey;
+
+	/** "Repair complete" / "Car wash complete" + its show animation. */
+	void ShowStatusInfo(const FText& InStatus);
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextStatus;
+	UPROPERTY(Transient, meta = (BindWidgetAnimOptional)) TObjectPtr<UWidgetAnimation> ShowStatusInfoAnim;
+
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageBackground;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageHeaderBackground;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageFooterBackground;
+};

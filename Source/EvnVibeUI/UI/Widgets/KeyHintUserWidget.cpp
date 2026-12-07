@@ -1,0 +1,39 @@
+#include "KeyHintUserWidget.h"
+#include "Components/TextBlock.h"
+#include "CommonUITypes.h"
+#include "CommonInputTypeEnum.h"
+
+FText UKeyHintUserWidget::GetKeyboardKeyText(const FDataTableRowHandle& InAction)
+{
+	const FCommonInputActionDataBase* Row = InAction.GetRow<FCommonInputActionDataBase>(TEXT("KeyHint"));
+	if (!Row) return FText::GetEmpty();
+	const FKey Key = Row->GetInputTypeInfo(ECommonInputType::MouseAndKeyboard, NAME_None).GetKey();
+	const FString Name = Key == EKeys::Escape ? FString(TEXT("ESC")) : Key.GetDisplayName(false).ToString().ToUpper();
+	return FText::FromString(FString::Printf(TEXT("[%s]"), *Name));
+}
+
+void UKeyHintUserWidget::SetInputAction(const FDataTableRowHandle& InAction)
+{
+	InputAction = InAction;
+	if (const FCommonInputActionDataBase* Row = InputAction.GetRow<FCommonInputActionDataBase>(TEXT("KeyHint")))
+	{
+		KeyText = GetKeyboardKeyText(InputAction);
+		if (ActionText.IsEmpty()) ActionText = Row->DisplayName;
+	}
+	if (TextKey && !KeyText.IsEmpty())       TextKey->SetText(KeyText);
+	if (TextAction && !ActionText.IsEmpty()) TextAction->SetText(ActionText);
+}
+
+void UKeyHintUserWidget::SetActionText(const FText& InText)
+{
+	ActionText = InText;
+	if (TextAction) TextAction->SetText(ActionText);
+}
+
+void UKeyHintUserWidget::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	if (!InputAction.IsNull()) { SetInputAction(InputAction); return; }
+	if (TextKey && !KeyText.IsEmpty())       TextKey->SetText(KeyText);
+	if (TextAction && !ActionText.IsEmpty()) TextAction->SetText(ActionText);
+}

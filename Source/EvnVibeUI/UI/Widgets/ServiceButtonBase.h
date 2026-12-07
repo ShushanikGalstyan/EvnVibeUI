@@ -1,0 +1,39 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "CommonButtonBase.h"
+#include "ServiceButtonBase.generated.h"
+
+class UImage;
+class UTextBlock;
+class UProgressBar;
+class UServiceVM;
+class UWidgetSwitcher;
+
+/** REPAIR / CAR WASH (price + percentage + progress line) */
+UCLASS(Abstract)
+class EVNVIBEUI_API UServiceButtonBase : public UCommonButtonBase
+{
+	GENERATED_BODY()
+
+public:
+	UFUNCTION(BlueprintCallable) void SetVM(UServiceVM* InVM);
+
+protected:
+	virtual void NativeDestruct() override;
+	void Refresh();
+
+	UPROPERTY(Transient, BlueprintReadOnly) TObjectPtr<UServiceVM> VM;
+
+	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextLabel;
+	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextSubLabel;
+	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextPrice;
+	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextPercent;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UProgressBar> ProgressBarPercent;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageIcon;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageCoin;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageBackground;
+
+	/** Index 0 = percent < 100, index 1 = percent is 100. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidgetSwitcher> WidgetSwitcherStatus;
+};

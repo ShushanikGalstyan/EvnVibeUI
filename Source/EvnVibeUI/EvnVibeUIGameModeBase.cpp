@@ -1,5 +1,8 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "EvnVibeUIGameModeBase.h"
+#include "GaragePlayerController.h"
 
+AEvnVibeUIGameModeBase::AEvnVibeUIGameModeBase()
+{
+	PlayerControllerClass = AGaragePlayerController::StaticClass();
+	DefaultPawnClass = nullptr;
+}
