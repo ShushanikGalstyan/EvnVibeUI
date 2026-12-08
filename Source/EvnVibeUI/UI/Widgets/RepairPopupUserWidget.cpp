@@ -120,9 +120,21 @@ void URepairPopupUserWidget::Refresh()
 	}
 	if (IsValid(TextRepairCost)) TextRepairCost->SetText(FText::FromString(EvnFormat::Money(Price)));
 	if (IsValid(TextMoneyAfter)) TextMoneyAfter->SetText(FText::FromString(EvnFormat::Money(GarageVM->GetMoney() - Price)));
-	if (IsValid(ConfirmButtonBase))
+	UpdateConfirmPrice();
+}
+
+void URepairPopupUserWidget::UpdateConfirmPrice()
+{
+	if (!IsValid(ConfirmButtonBase)) return;
+
+	// Price stays visible on both pages (details and after Repair).
+	if (IsValid(ServiceVM))
 	{
-		ConfirmButtonBase->SetPrice(Price);
+		ConfirmButtonBase->SetPrice(ServiceVM->GetPrice());
+	}
+	else
+	{
+		ConfirmButtonBase->ClearPrice();
 	}
 }
 
@@ -147,6 +159,7 @@ void URepairPopupUserWidget::HandleConfirmClicked()
 	ServiceVM->SetPercent(1.f);
 
 	if (IsValid(WidgetSwitcherContent)) WidgetSwitcherContent->SetActiveWidgetIndex(ContentIndexRepaired);
+	UpdateConfirmPrice();
 	UIPrint(TEXT("Repair complete"), FColor::Green);
 	OnRepaired.Broadcast();
 }

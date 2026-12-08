@@ -22,6 +22,10 @@ protected:
 	virtual void NativePreConstruct() override;
 
 	void ApplyInputAction();
+	void UpdateTextKey();
+
+	/** "[E]" / "[ESC]" — keyboard key of InputAction. */
+	FText GetInputActionKeyText() const;
 
 	/** Row in DT_CommonInputActions. Pressing that key clicks this button; TextKey shows the key. */
 	UPROPERTY(EditAnywhere, Category = "Dialog") FDataTableRowHandle InputAction;

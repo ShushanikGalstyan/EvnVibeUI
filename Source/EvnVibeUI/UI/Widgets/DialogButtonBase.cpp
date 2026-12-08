@@ -1,6 +1,25 @@
 #include "DialogButtonBase.h"
-#include "UI/Widgets/KeyHintUserWidget.h"
 #include "Components/TextBlock.h"
+#include "CommonUITypes.h"
+#include "CommonInputTypeEnum.h"
+
+FText UDialogButtonBase::GetInputActionKeyText() const
+{
+	const FCommonInputActionDataBase* Row = InputAction.GetRow<FCommonInputActionDataBase>(TEXT("DialogButtonBase"));
+	if (!Row) return FText::GetEmpty();
+	const FKey Key = Row->GetInputTypeInfo(ECommonInputType::MouseAndKeyboard, NAME_None).GetKey();
+	if (!Key.IsValid()) return FText::GetEmpty();
+	const FString Name = Key == EKeys::Escape ? FString(TEXT("ESC")) : Key.GetDisplayName(false).ToString().ToUpper();
+	return FText::FromString(FString::Printf(TEXT("[%s]"), *Name));
+}
+
+void UDialogButtonBase::UpdateTextKey()
+{
+	if (IsValid(TextKey) && !InputAction.IsNull())
+	{
+		TextKey->SetText(GetInputActionKeyText());
+	}
+}
 
 void UDialogButtonBase::SetInputAction(const FDataTableRowHandle& InAction)
 {
@@ -17,18 +36,12 @@ void UDialogButtonBase::NativeOnInitialized()
 void UDialogButtonBase::NativePreConstruct()
 {
 	Super::NativePreConstruct();
-	if (IsValid(TextKey) && !InputAction.IsNull())
-	{
-		TextKey->SetText(UKeyHintUserWidget::GetKeyboardKeyText(InputAction));
-	}
+	UpdateTextKey();
 }
 
 void UDialogButtonBase::ApplyInputAction()
 {
 	if (InputAction.IsNull()) return;
-	SetTriggeringInputAction(InputAction);
-	if (IsValid(TextKey))
-	{
-		TextKey->SetText(UKeyHintUserWidget::GetKeyboardKeyText(InputAction));
-	}
+	SetTriggeringInputAction(InputAction); // pressing the key clicks the button
+	UpdateTextKey();                       // the key itself is written into TextKey
 }

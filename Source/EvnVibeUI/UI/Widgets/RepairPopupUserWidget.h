@@ -30,6 +30,10 @@ public:
 	FOnRepairPopupEvent OnRepaired;
 	FOnRepairPopupEvent OnClosed;
 
+	/** Same as pressing the Confirm / Cancel button (used when the owner screen receives E / ESC). */
+	void Confirm() { HandleConfirmClicked(); }
+	void Cancel()  { HandleCancelClicked(); }
+
 protected:
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
@@ -41,6 +45,7 @@ protected:
 
 	void Refresh();
 	void UpdateTitle();
+	void UpdateConfirmPrice();
 	void UnbindVMs();
 	void HandleConfirmClicked();
 	void HandleCancelClicked();

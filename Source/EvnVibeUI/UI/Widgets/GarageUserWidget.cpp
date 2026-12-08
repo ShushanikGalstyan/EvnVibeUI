@@ -9,6 +9,7 @@
 #include "UI/Widgets/LicensePlateUserWidget.h"
 #include "UI/Widgets/KeyHintUserWidget.h"
 #include "UI/Widgets/CurrentBuildUserWidget.h"
+#include "UI/Widgets/RepairPopupUserWidget.h"
 #include "Components/TextBlock.h"
 #include "Animation/WidgetAnimation.h"
 #include "Input/CommonUIInputTypes.h"
@@ -72,6 +73,13 @@ void UGarageUserWidget::NativeOnInitialized()
 	if (IsValid(RepairButtonBase))   RepairButtonBase->SetVM(RepairVM);
 	if (IsValid(CarWashButtonBase))  CarWashButtonBase->SetVM(CarWashVM);
 	if (IsValid(CurrentBuildUserWidget))   CurrentBuildUserWidget->SetVM(CarBuildVM);
+	if (IsValid(RepairPopup))
+	{
+		RepairPopup->SetVMs(GarageVM, RepairVM, CarBuildVM);
+		RepairPopup->SetVisibility(ESlateVisibility::Collapsed); // hidden until Repair is pressed
+		RepairPopup->OnRepaired.AddWeakLambda(this, [this]() { ShowStatusInfo(LOCTEXT("RepairComplete", "Repair complete")); });
+		RepairPopup->OnClosed.AddWeakLambda(this, [this]() { if (IsValid(RepairButtonBase)) RepairButtonBase->SetFocus(); });
+	}
 
 	// --- Input
 	if (IsValid(RideButtonBase))      RideButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleRideClicked);
@@ -156,6 +164,8 @@ void UGarageUserWidget::HandleButtonFocused(UCommonButtonBase* Button)
 
 void UGarageUserWidget::HandleSelectAction()
 {
+	// Popup open -> E is the popup's Confirm, not the Garage's.
+	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) { RepairPopup->Confirm(); return; }
 	UIPrint(FString::Printf(TEXT("Input: Select [E] -> %s"), CurrentButton.IsValid() ? *CurrentButton->GetName() : TEXT("none")), FColor::Green);
 	UCommonButtonBase* B = CurrentButton.Get();
 	if      (B == RideButtonBase)      HandleRideClicked();
@@ -168,6 +178,8 @@ void UGarageUserWidget::HandleSelectAction()
 
 void UGarageUserWidget::HandleBackAction()
 {
+	// Popup open -> ESC is the popup's Cancel, not Exit Garage.
+	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) { RepairPopup->Cancel(); return; }
 	UMenuButtonBase* Sel = GetSelectedMenuButton();
 	UIPrint(FString::Printf(TEXT("Input: Back [ESC] -> %s / Exit Garage"), IsValid(Sel) ? *ToTitleCase(Sel->GetLabel().ToString()) : TEXT("?")), FColor::Orange);
 	OnMenuAction(TEXT("ExitGarage"));
@@ -175,6 +187,7 @@ void UGarageUserWidget::HandleBackAction()
 
 void UGarageUserWidget::HandleEditPlateAction()
 {
+	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) return; // no plate editing behind the popup
 	UIPrint(TEXT("Input: EditPlate [P] -> edit license plate"), FColor::Yellow);
 	if (IsValid(CurrentBuildUserWidget) && IsValid(CurrentBuildUserWidget->GetLicensePlate()))
 		CurrentBuildUserWidget->GetLicensePlate()->BeginEdit();
@@ -213,7 +226,15 @@ void UGarageUserWidget::HandleSellCarClicked()
 void UGarageUserWidget::HandleRepairClicked()
 {
 	UIPrint(TEXT("Button: Repair"));
-	if (IsValid(GarageVM) && IsValid(RepairVM) && GarageVM->GetMoney() >= RepairVM->GetPrice() && RepairVM->GetPercent() < 1.f)
+	if (IsValid(RepairVM) && RepairVM->GetPercent() >= 1.f)
+	{
+		UIPrint(TEXT("Repair: already at 100%"), FColor::Orange); // nothing to repair -> no popup
+	}
+	else if (IsValid(RepairPopup))
+	{
+		RepairPopup->ActivateWidget(); // popup handles the payment
+	}
+	else if (IsValid(GarageVM) && IsValid(RepairVM) && GarageVM->GetMoney() >= RepairVM->GetPrice() && RepairVM->GetPercent() < 1.f)
 	{
 		GarageVM->SetMoney(GarageVM->GetMoney() - RepairVM->GetPrice());
 		RepairVM->SetPercent(1.f);

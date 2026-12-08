@@ -18,6 +18,7 @@ class UServiceButtonBase;
 class UStatUserWidget;
 class UCurrentBuildUserWidget;
 class UKeyHintUserWidget;
+class URepairPopupUserWidget;
 
 UCLASS(Abstract)
 class EVNVIBEUI_API UGarageUserWidget : public UCommonActivatableWidget
@@ -86,6 +87,9 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCurrentBuildUserWidget> CurrentBuildUserWidget;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> SelectKey;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> ExitKey;
+
+	/** Repair confirmation popup (opened by the Repair button). */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<URepairPopupUserWidget> RepairPopup;
 
 	/** "Repair complete" / "Car wash complete" + its show animation. */
 	void ShowStatusInfo(const FText& InStatus);
