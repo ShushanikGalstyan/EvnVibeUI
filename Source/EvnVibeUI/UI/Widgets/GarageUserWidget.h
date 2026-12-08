@@ -19,6 +19,7 @@ class UStatUserWidget;
 class UCurrentBuildUserWidget;
 class UKeyHintUserWidget;
 class URepairPopupUserWidget;
+class UGlobalHeaderUserWidget;
 
 UCLASS(Abstract)
 class EVNVIBEUI_API UGarageUserWidget : public UCommonActivatableWidget
@@ -69,7 +70,11 @@ protected:
 	UPROPERTY(Transient) TObjectPtr<UServiceVM> RepairVM;
 	UPROPERTY(Transient) TObjectPtr<UServiceVM> CarWashVM;
 
-	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> TextTitle;
+	/** Title + MONEY / REPUTATION / FOLLOWERS (WBP_GlobalHeader). */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UGlobalHeaderUserWidget> GlobalHeaderUserWidget;
+
+	// Old inline header (kept optional until it is replaced by GlobalHeaderUserWidget in WBP_Garage).
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextTitle;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> TextDrivePersonalize;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> TextMaintenance;
 

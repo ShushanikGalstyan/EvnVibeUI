@@ -1,0 +1,51 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "CommonButtonBase.h"
+#include "CarInfo.h"
+#include "CarCardButtonBase.generated.h"
+
+class UImage;
+class UTextBlock;
+
+/**
+ * Collection card: "D 100" / thumbnail / "Lada Priora". Orange frame + rating while selected.
+ * Only one card is selected at a time: selecting one deselects every other live card (static Cards list).
+ */
+UCLASS(Abstract)
+class EVNVIBEUI_API UCarCardButtonBase : public UCommonButtonBase
+{
+	GENERATED_BODY()
+
+public:
+	UCarCardButtonBase(const FObjectInitializer& ObjectInitializer);
+
+	void SetCar(const FCarInfo& InCar);
+	const FCarInfo& GetCar() const { return Car; }
+
+	/** Selects this card and deselects all the others. */
+	UFUNCTION(BlueprintCallable) void SelectExclusive();
+
+protected:
+	virtual void NativeOnInitialized() override;
+	virtual void NativePreConstruct() override;
+	virtual void NativeDestruct() override;
+	virtual void NativeOnSelected(bool bBroadcast) override;
+	virtual void NativeOnDeselected(bool bBroadcast) override;
+
+	void UpdateSelectionVisuals();
+
+	/** All live car cards. */
+	static TArray<TWeakObjectPtr<UCarCardButtonBase>> Cards;
+
+	UPROPERTY(Transient) FCarInfo Car;
+
+	UPROPERTY(EditAnywhere, Category = "Card") FLinearColor SelectedRatingColor = FLinearColor(FColor(0xFF, 0x6A, 0x2B));
+	UPROPERTY(EditAnywhere, Category = "Card") FLinearColor NormalRatingColor   = FLinearColor(FColor(0xC6, 0xC6, 0xC6));
+
+	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextRating;
+	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextName;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageThumbnail;
+	/** Orange frame, visible only while selected. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageSelectedBorder;
+};

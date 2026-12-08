@@ -1,0 +1,81 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "Engine/DataTable.h"
+#include "TabButtonBase.h"
+#include "CarCollectionUserWidget.generated.h"
+
+class UTextBlock;
+class UPanelWidget;
+class UScrollBox;
+class UCarDataAsset;
+struct FCarInfo;
+class UKeyHintUserWidget;
+class UCarCardButtonBase;
+
+/**
+ * Reusable bottom block: ALL / CLASSIC tabs, "YOUR COLLECTION / N CARS", scrollable car cards, key hints footer.
+ * Reads cars from CarsData. The first visible card is always selected; only one card is selected at a time.
+ * The owner screen listens to OnCarSelected / OnCarConfirmed and calls Browse() for A / D.
+ */
+UCLASS(Abstract)
+class EVNVIBEUI_API UCarCollectionUserWidget : public UUserWidget
+{
+	GENERATED_BODY()
+
+public:
+	/** Selected card changed. Param: index in CarsData->Cars. */
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnCarIndexEvent, int32);
+	FOnCarIndexEvent OnCarSelected;
+	/** The already selected card was clicked again. */
+	FOnCarIndexEvent OnCarConfirmed;
+
+	/** nullptr if CarsData is not set / index out of range. */
+	const FCarInfo* GetCarAt(int32 CarIndex) const;
+	int32 GetCarCount() const;
+	int32 GetSelectedIndex() const { return SelectedIndex; }
+	const FCarInfo* GetSelectedCar() const { return GetCarAt(SelectedIndex); }
+	UCarCardButtonBase* GetSelectedCard() const;
+
+	/** Rebuilds the cards for InFilter and selects the first one. */
+	void SetFilter(ESwapCarFilter InFilter);
+	void SelectCar(int32 CarIndex);
+	/** -1 / +1: previous / next visible card (wraps around). */
+	void Browse(int32 Direction);
+
+	/** Fills "[E]" / "[ESC]" in the footer from input action rows. */
+	void SetKeyActions(const FDataTableRowHandle& InSelectAction, const FDataTableRowHandle& InBackAction);
+
+protected:
+	virtual void NativePreConstruct() override;
+	virtual void NativeOnInitialized() override;
+
+	void RebuildCards();
+	void UpdateCountText();
+
+	/** DA_Cars: the player's collection. */
+	UPROPERTY(EditAnywhere, Category = "Collection") TObjectPtr<UCarDataAsset> CarsData;
+	/** WBP_CarCard spawned into PanelCards for every visible car. */
+	UPROPERTY(EditAnywhere, Category = "Collection") TSubclassOf<UCarCardButtonBase> CardClass;
+
+	ESwapCarFilter Filter = ESwapCarFilter::All;
+	int32 SelectedIndex = INDEX_NONE; // index in CarsData->Cars
+	TArray<int32> VisibleIndices;     // CarsData->Cars indices shown with the current filter (card order)
+
+	UPROPERTY(Transient) TArray<TObjectPtr<UCarCardButtonBase>> Cards;
+
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTabButtonBase> AllTabButtonBase;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTabButtonBase> ClassicTabButtonBase;
+
+	/** "6 CARS" */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextCollectionCount;
+	/** Horizontal box the cards are spawned into. */
+	UPROPERTY(meta = (BindWidget))         TObjectPtr<UPanelWidget> PanelCards;
+	/** Horizontal ScrollBox around PanelCards: scrolls to the selected card. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UScrollBox> ScrollBoxCards;
+
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> EquipKey;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> BackKey;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> BrowseKey;
+};

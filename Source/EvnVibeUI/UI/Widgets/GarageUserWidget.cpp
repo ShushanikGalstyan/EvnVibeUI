@@ -10,6 +10,8 @@
 #include "UI/Widgets/KeyHintUserWidget.h"
 #include "UI/Widgets/CurrentBuildUserWidget.h"
 #include "UI/Widgets/RepairPopupUserWidget.h"
+#include "UI/Widgets/GlobalHeaderUserWidget.h"
+#include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
 #include "Animation/WidgetAnimation.h"
 #include "Input/CommonUIInputTypes.h"
@@ -67,6 +69,15 @@ void UGarageUserWidget::NativeOnInitialized()
 	CarBuildVM->SetPlateCountryCode(LOCTEXT("PlateCC", "AM"));
 
 	// --- VMs -> Views
+	// Header may have any instance name in WBP_Garage -> find it by class if the name did not bind.
+	if (!IsValid(GlobalHeaderUserWidget) && WidgetTree)
+	{
+		WidgetTree->ForEachWidget([this](UWidget* W)
+		{
+			if (!IsValid(GlobalHeaderUserWidget)) GlobalHeaderUserWidget = Cast<UGlobalHeaderUserWidget>(W);
+		});
+	}
+	if (IsValid(GlobalHeaderUserWidget))   GlobalHeaderUserWidget->SetVM(GarageVM);
 	if (IsValid(MoneyStatUserWidget))      MoneyStatUserWidget->SetVM(GarageVM);
 	if (IsValid(ReputationStatUserWidget)) ReputationStatUserWidget->SetVM(GarageVM);
 	if (IsValid(FollowersStatUserWidget))  FollowersStatUserWidget->SetVM(GarageVM);
