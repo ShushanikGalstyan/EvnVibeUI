@@ -78,6 +78,9 @@ void USwapCarUserWidget::NativeOnInitialized()
 
 	if (SwapCarHasRow(SelectAction))
 		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(SelectAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction))));
+	// ESC: explicit binding (bIsBackHandler alone needs CommonUI's default back action in project settings).
+	if (SwapCarHasRow(BackAction))
+		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BackAction, false, FSimpleDelegate::CreateWeakLambda(this, [this]() { NativeOnHandleBackAction(); }))));
 	if (SwapCarHasRow(BrowseLeftAction))
 		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BrowseLeftAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowseLeftAction))));
 	if (SwapCarHasRow(BrowseRightAction))
@@ -103,7 +106,8 @@ void USwapCarUserWidget::NativeOnDeactivated()
 
 bool USwapCarUserWidget::NativeOnHandleBackAction()
 {
-	UIPrint(TEXT("Swap Car: back"), FColor::Orange);
+	if (!IsActivated()) return false;
+	UIPrint(TEXT("Swap Car: back [ESC] -> Garage"), FColor::Orange);
 	DeactivateWidget();
 	OnClosed.Broadcast();
 	return true;

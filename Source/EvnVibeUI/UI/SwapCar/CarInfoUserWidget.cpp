@@ -17,9 +17,7 @@ void UCarInfoUserWidget::SetCar(const FCarInfo& InCar, bool bEquipped, int32 InI
 	if (IsValid(TextClass))   TextClass->SetText(InCar.GetClassText());
 	if (IsValid(TextCountry))
 	{
-		// Without Tier the country is already in the class line ("CLASS C · DEU").
 		TextCountry->SetText(InCar.Country);
-		TextCountry->SetVisibility(InCar.Tier.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	}
 	if (IsValid(TextRating)) TextRating->SetText(InCar.GetRatingText());
 

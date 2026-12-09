@@ -6,6 +6,7 @@
 #include "Components/TextBlock.h"
 #include "Components/PanelWidget.h"
 #include "Components/ScrollBox.h"
+#include "Framework/Application/SlateApplication.h"
 
 #define LOCTEXT_NAMESPACE "CarCollection"
 
@@ -29,7 +30,6 @@ void UCarCollectionUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
 	// Show DA_Cars right away (also in the Designer).
-	UpdateCountText();
 	SetFilter(Filter);
 }
 
@@ -38,7 +38,6 @@ void UCarCollectionUserWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	if (IsValid(AllTabButtonBase))     AllTabButtonBase->OnClicked().AddWeakLambda(this, [this]() { SetFilter(ESwapCarFilter::All); });
 	if (IsValid(ClassicTabButtonBase)) ClassicTabButtonBase->OnClicked().AddWeakLambda(this, [this]() { SetFilter(ESwapCarFilter::Classic); });
-	UpdateCountText();
 }
 
 void UCarCollectionUserWidget::SetKeyActions(const FDataTableRowHandle& InSelectAction, const FDataTableRowHandle& InBackAction)
@@ -51,7 +50,7 @@ void UCarCollectionUserWidget::UpdateCountText()
 {
 	if (IsValid(TextCollectionCount))
 	{
-		TextCollectionCount->SetText(FText::Format(LOCTEXT("Count", "{0} CARS"), FText::AsNumber(GetCarCount())));
+		TextCollectionCount->SetText(FText::Format(LOCTEXT("Count", "{0} CARS"), FText::AsNumber(VisibleIndices.Num())));
 	}
 }
 
@@ -70,6 +69,8 @@ void UCarCollectionUserWidget::RebuildCards()
 	{
 		if (Filter == ESwapCarFilter::All || GetCarAt(i)->bIsClassic) VisibleIndices.Add(i);
 	}
+
+	UpdateCountText(); // "N CARS" = cars of the current tab
 
 	// CardClass not set on the instance / class defaults -> default card WBP.
 	if (!CardClass)
@@ -93,7 +94,14 @@ void UCarCollectionUserWidget::RebuildCards()
 					if (SelectedIndex == CarIndex) OnCarConfirmed.Broadcast(CarIndex);
 					else SelectCar(CarIndex);
 				});
-				Card->OnFocusReceived().AddWeakLambda(this, [this, CarIndex]() { if (SelectedIndex != CarIndex) SelectCar(CarIndex); });
+				Card->OnFocusReceived().AddWeakLambda(this, [this, CarIndex]()
+				{
+					// Keyboard / gamepad navigation selects the focused card.
+					// A mouse press also focuses the card: skip it, otherwise the click that follows
+					// would see the card as already selected and equip it on the first click.
+					if (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetPressedMouseButtons().Num() > 0) return;
+					if (SelectedIndex != CarIndex) SelectCar(CarIndex);
+				});
 				PanelCards->AddChild(Card);
 				Cards.Add(Card);
 			}

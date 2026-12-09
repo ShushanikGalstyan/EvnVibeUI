@@ -32,6 +32,10 @@ public:
 	UFUNCTION(BlueprintPure) UGarageVM* GetGarageVM() const { return GarageVM; }
 	UFUNCTION(BlueprintPure) UCarBuildVM* GetCarBuildVM() const { return CarBuildVM; }
 
+	/** SWAP CAR pressed -> the main screen switches to Swap Car. */
+	DECLARE_MULTICAST_DELEGATE(FOnGarageEvent);
+	FOnGarageEvent OnSwapCarRequested;
+
 protected:
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
@@ -42,6 +46,8 @@ protected:
 	void HandleMenuButtonSelected(UMenuButtonBase* Button);
 	UMenuButtonBase* GetSelectedMenuButton() const;
 	FDelegateHandle MenuSelectedHandle;
+	/** Frame SWAP CAR became selected: the click that selects it must not also open Swap Car. */
+	uint64 SwapCarSelectedFrame = 0;
 
 	UFUNCTION() void HandleRideClicked();
 	UFUNCTION() void HandleSwapCarClicked();

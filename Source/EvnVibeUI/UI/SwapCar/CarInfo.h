@@ -31,7 +31,7 @@ struct EVNVIBEUI_API FCarInfo
 
 	/** "D 100" */
 	FText GetRatingText() const;
-	/** "STARTER / CLASS D" when Tier is set, otherwise "CLASS C · DEU". */
+	/** "STARTER / CLASS D" when Tier is set, otherwise "CLASS C". Country is shown separately. */
 	FText GetClassText() const;
 	/** "174 km/h" / "9.6 s" */
 	FText GetTopSpeedText() const;

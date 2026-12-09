@@ -13,7 +13,7 @@ FText FCarInfo::GetClassText() const
 	{
 		return FText::Format(LOCTEXT("ClassTier", "{0} / CLASS {1}"), Tier, ClassLetter);
 	}
-	return FText::Format(LOCTEXT("ClassCountry", "CLASS {0} · {1}"), ClassLetter, Country);
+	return FText::Format(LOCTEXT("ClassOnly", "CLASS {0}"), ClassLetter);
 }
 
 FText FCarInfo::GetTopSpeedText() const

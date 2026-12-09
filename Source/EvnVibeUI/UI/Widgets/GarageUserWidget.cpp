@@ -161,6 +161,7 @@ void UGarageUserWidget::HandleMenuButtonSelected(UMenuButtonBase* Button)
 	{
 		return; // not one of this screen's buttons
 	}
+	if (Button == SwapCarButtonBase) SwapCarSelectedFrame = GFrameCounter;
 	if (IsValid(ExitKey))
 	{
 		ExitKey->SetActionText(FText::Format(INVTEXT("{0} / Exit Garage"), FText::FromString(ToTitleCase(Button->GetLabel().ToString()))));
@@ -217,9 +218,19 @@ void UGarageUserWidget::HandleRideClicked()
 }
 void UGarageUserWidget::HandleSwapCarClicked()
 {
-	if (IsValid(SwapCarButtonBase)) SwapCarButtonBase->SelectExclusive();
-	UIPrint(TEXT("Button: SwapCar"));
+	if (!IsValid(SwapCarButtonBase)) return;
+
+	// 1st press (click or E) only selects SWAP CAR; pressing it again while selected opens Swap Car.
+	const bool bWasSelected = SwapCarButtonBase->GetSelected() && SwapCarSelectedFrame != GFrameCounter;
+	if (!bWasSelected)
+	{
+		SwapCarButtonBase->SelectExclusive();
+		UIPrint(TEXT("Button: SwapCar selected"));
+		return;
+	}
+	UIPrint(TEXT("Button: SwapCar -> open"));
 	OnMenuAction(TEXT("SwapCar"));
+	OnSwapCarRequested.Broadcast();
 }
 void UGarageUserWidget::HandleCustomizeClicked()
 {

@@ -6,7 +6,7 @@
 
 class UCommonActivatableWidget;
 
-/** Shows the Garage screen on Play. */
+/** Shows the main screen (Garage / Swap Car) on Play. */
 UCLASS()
 class EVNVIBEUI_API AGaragePlayerController : public APlayerController
 {

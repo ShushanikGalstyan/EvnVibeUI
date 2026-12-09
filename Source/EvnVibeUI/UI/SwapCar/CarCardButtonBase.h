@@ -40,8 +40,8 @@ protected:
 
 	UPROPERTY(Transient) FCarInfo Car;
 
-	UPROPERTY(EditAnywhere, Category = "Card") FLinearColor SelectedRatingColor = FLinearColor(FColor(0xFF, 0x6A, 0x2B));
-	UPROPERTY(EditAnywhere, Category = "Card") FLinearColor NormalRatingColor   = FLinearColor(FColor(0xC6, 0xC6, 0xC6));
+	UPROPERTY(EditAnywhere, Category = "Card") FLinearColor SelectedRatingColor = FLinearColor(FColor(0xFF, 0x60, 0x1C)); // #FF601C
+	UPROPERTY(EditAnywhere, Category = "Card") FLinearColor NormalRatingColor   = FLinearColor(FColor(0xC6, 0xC6, 0xC6)); // #C6C6C6
 
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextRating;
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextName;
