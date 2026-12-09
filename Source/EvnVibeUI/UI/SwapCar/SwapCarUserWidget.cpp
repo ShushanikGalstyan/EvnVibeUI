@@ -50,11 +50,21 @@ void USwapCarUserWidget::ResolveCollection()
 	}
 }
 
+void USwapCarUserWidget::ApplyKeyTexts()
+{
+	if (IsValid(CarCollection))
+	{
+		CarCollection->SetKeyTexts(LOCTEXT("KeyEquip", "Equip selected car"), LOCTEXT("KeyBack", "Back"), LOCTEXT("KeyBrowse", "Browse cars"));
+		CarCollection->SetCardTopText(ECarCardTopText::Rating); // cards: "D 100"
+	}
+}
+
 void USwapCarUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
 	// Designer preview: the collection already selected its first car -> show it in the info panel.
 	ResolveCollection();
+	ApplyKeyTexts();
 	if (IsValid(CarCollection)) HandleCarSelected(CarCollection->GetSelectedIndex());
 }
 
@@ -87,6 +97,7 @@ void USwapCarUserWidget::NativeOnInitialized()
 		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BrowseRightAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowseRightAction))));
 
 	if (IsValid(CarCollection)) CarCollection->SetKeyActions(SelectAction, BackAction);
+	ApplyKeyTexts();
 }
 
 void USwapCarUserWidget::NativeOnActivated()

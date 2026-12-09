@@ -31,10 +31,10 @@ void UCarCardButtonBase::NativeDestruct()
 	Super::NativeDestruct();
 }
 
-void UCarCardButtonBase::SetCar(const FCarInfo& InCar)
+void UCarCardButtonBase::SetCar(const FCarInfo& InCar, ECarCardTopText InTopText)
 {
 	Car = InCar;
-	if (IsValid(TextRating)) TextRating->SetText(Car.GetRatingText());
+	if (IsValid(TextRating)) TextRating->SetText(InTopText == ECarCardTopText::SellPrice ? Car.GetSellPriceText() : Car.GetRatingText());
 	if (IsValid(TextName))   TextName->SetText(Car.CarName);
 	if (IsValid(ImageThumbnail) && !Car.Thumbnail.IsNull())
 	{

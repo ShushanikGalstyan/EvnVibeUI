@@ -19,6 +19,9 @@ public:
 	/** bEquipped: header "01 / EQUIPPED VEHICLE" (InIndex is 0-based) instead of "VEHICLE PREVIEW". */
 	UFUNCTION(BlueprintCallable) void SetCar(const FCarInfo& InCar, bool bEquipped, int32 InIndex);
 
+	/** Same, with any header text ("01 / SELECTED VEHICLE"). */
+	UFUNCTION(BlueprintCallable) void SetCarWithHeader(const FCarInfo& InCar, const FText& InHeader);
+
 protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextHeader;
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextCarName;

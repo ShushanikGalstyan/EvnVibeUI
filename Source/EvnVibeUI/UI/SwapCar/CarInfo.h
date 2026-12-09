@@ -18,6 +18,8 @@ struct EVNVIBEUI_API FCarInfo
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car", meta = (ClampMin = 0)) int32 Rating = 100;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car") FText Country;           // "RUS"
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car") bool bIsClassic = false; // CLASSIC tab
+	/** Money the player gets for selling this car (Sell Car screen). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car", meta = (ClampMin = 0)) int32 SellPrice = 0;
 
 	// --- Images
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Images") TSoftObjectPtr<UTexture2D> Thumbnail; // car image on the collection card
@@ -31,6 +33,8 @@ struct EVNVIBEUI_API FCarInfo
 
 	/** "D 100" */
 	FText GetRatingText() const;
+	/** "$18,000 / SELL" */
+	FText GetSellPriceText() const;
 	/** "STARTER / CLASS D" when Tier is set, otherwise "CLASS C". Country is shown separately. */
 	FText GetClassText() const;
 	/** "174 km/h" / "9.6 s" */

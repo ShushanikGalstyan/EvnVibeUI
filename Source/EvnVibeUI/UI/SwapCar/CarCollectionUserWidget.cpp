@@ -46,12 +46,26 @@ void UCarCollectionUserWidget::SetKeyActions(const FDataTableRowHandle& InSelect
 	if (IsValid(BackKey) && !InBackAction.IsNull())    BackKey->SetInputAction(InBackAction);
 }
 
+void UCarCollectionUserWidget::SetKeyTexts(const FText& InSelectText, const FText& InBackText, const FText& InBrowseText)
+{
+	if (IsValid(EquipKey))  EquipKey->SetActionText(InSelectText);
+	if (IsValid(BackKey))   BackKey->SetActionText(InBackText);
+	if (IsValid(BrowseKey)) BrowseKey->SetActionText(InBrowseText);
+}
+
 void UCarCollectionUserWidget::UpdateCountText()
 {
 	if (IsValid(TextCollectionCount))
 	{
 		TextCollectionCount->SetText(FText::Format(LOCTEXT("Count", "{0} CARS"), FText::AsNumber(VisibleIndices.Num())));
 	}
+}
+
+void UCarCollectionUserWidget::SetCardTopText(ECarCardTopText InTopText)
+{
+	if (CardTopText == InTopText) return;
+	CardTopText = InTopText;
+	RebuildCards();
 }
 
 void UCarCollectionUserWidget::SetFilter(ESwapCarFilter InFilter)
@@ -87,7 +101,7 @@ void UCarCollectionUserWidget::RebuildCards()
 			for (const int32 CarIndex : VisibleIndices)
 			{
 				UCarCardButtonBase* Card = CreateWidget<UCarCardButtonBase>(this, CardClass);
-				Card->SetCar(*GetCarAt(CarIndex));
+				Card->SetCar(*GetCarAt(CarIndex), CardTopText);
 				Card->OnClicked().AddWeakLambda(this, [this, CarIndex]()
 				{
 					// First click selects, clicking the selected card confirms it.

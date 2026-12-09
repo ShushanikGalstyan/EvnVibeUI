@@ -35,6 +35,8 @@ public:
 	/** SWAP CAR pressed -> the main screen switches to Swap Car. */
 	DECLARE_MULTICAST_DELEGATE(FOnGarageEvent);
 	FOnGarageEvent OnSwapCarRequested;
+	/** SELL CAR pressed while selected -> the main screen switches to Sell Car. */
+	FOnGarageEvent OnSellCarRequested;
 
 protected:
 	virtual void NativeOnInitialized() override;
@@ -46,8 +48,11 @@ protected:
 	void HandleMenuButtonSelected(UMenuButtonBase* Button);
 	UMenuButtonBase* GetSelectedMenuButton() const;
 	FDelegateHandle MenuSelectedHandle;
-	/** Frame SWAP CAR became selected: the click that selects it must not also open Swap Car. */
-	uint64 SwapCarSelectedFrame = 0;
+	/** Button + frame of the last menu selection: the click that selects a button must not also open its screen. */
+	TWeakObjectPtr<UMenuButtonBase> LastSelectedButton;
+	uint64 LastSelectedFrame = 0;
+	/** true = Button was already selected before this press (2nd press opens the screen). Otherwise selects it. */
+	bool SelectOrConfirm(UMenuButtonBase* Button);
 
 	UFUNCTION() void HandleRideClicked();
 	UFUNCTION() void HandleSwapCarClicked();

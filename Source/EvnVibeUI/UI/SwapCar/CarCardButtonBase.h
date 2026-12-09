@@ -8,6 +8,14 @@
 class UImage;
 class UTextBlock;
 
+/** What the card shows above the thumbnail. */
+UENUM(BlueprintType)
+enum class ECarCardTopText : uint8
+{
+	Rating,    // "D 100"        (Swap Car)
+	SellPrice  // "$18,000 / SELL" (Sell Car)
+};
+
 /**
  * Collection card: "D 100" / thumbnail / "Lada Priora". Orange frame + rating while selected.
  * Only one card is selected at a time: selecting one deselects every other live card (static Cards list).
@@ -20,7 +28,7 @@ class EVNVIBEUI_API UCarCardButtonBase : public UCommonButtonBase
 public:
 	UCarCardButtonBase(const FObjectInitializer& ObjectInitializer);
 
-	void SetCar(const FCarInfo& InCar);
+	void SetCar(const FCarInfo& InCar, ECarCardTopText InTopText = ECarCardTopText::Rating);
 	const FCarInfo& GetCar() const { return Car; }
 
 	/** Selects this card and deselects all the others. */
@@ -43,9 +51,11 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Card") FLinearColor SelectedRatingColor = FLinearColor(FColor(0xFF, 0x60, 0x1C)); // #FF601C
 	UPROPERTY(EditAnywhere, Category = "Card") FLinearColor NormalRatingColor   = FLinearColor(FColor(0xC6, 0xC6, 0xC6)); // #C6C6C6
 
+	/** Top line: rating or sell price (orange while selected). */
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextRating;
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextName;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageThumbnail;
+	/** Top line: rating or sell price (orange while selected). */
 	/** Orange frame, visible only while selected. */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageSelectedBorder;
 };

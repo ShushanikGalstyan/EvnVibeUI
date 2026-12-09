@@ -7,12 +7,14 @@
 
 void UCarInfoUserWidget::SetCar(const FCarInfo& InCar, bool bEquipped, int32 InIndex)
 {
-	if (IsValid(TextHeader))
-	{
-		TextHeader->SetText(bEquipped
-			? FText::Format(LOCTEXT("Equipped", "{0} / EQUIPPED VEHICLE"), FText::FromString(FString::Printf(TEXT("%02d"), InIndex + 1)))
-			: LOCTEXT("Preview", "VEHICLE PREVIEW"));
-	}
+	SetCarWithHeader(InCar, bEquipped
+		? FText::Format(LOCTEXT("Equipped", "{0} / EQUIPPED VEHICLE"), FText::FromString(FString::Printf(TEXT("%02d"), InIndex + 1)))
+		: LOCTEXT("Preview", "VEHICLE PREVIEW"));
+}
+
+void UCarInfoUserWidget::SetCarWithHeader(const FCarInfo& InCar, const FText& InHeader)
+{
+	if (IsValid(TextHeader)) TextHeader->SetText(InHeader);
 	if (IsValid(TextCarName)) TextCarName->SetText(FText::FromString(InCar.CarName.ToString().ToUpper()));
 	if (IsValid(TextClass))   TextClass->SetText(InCar.GetClassText());
 	if (IsValid(TextCountry))

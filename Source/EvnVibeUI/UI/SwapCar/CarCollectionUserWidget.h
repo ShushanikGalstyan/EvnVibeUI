@@ -4,6 +4,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Engine/DataTable.h"
 #include "TabButtonBase.h"
+#include "CarCardButtonBase.h"
 #include "CarCollectionUserWidget.generated.h"
 
 class UTextBlock;
@@ -38,6 +39,9 @@ public:
 	const FCarInfo* GetSelectedCar() const { return GetCarAt(SelectedIndex); }
 	UCarCardButtonBase* GetSelectedCard() const;
 
+	/** Card top line mode (rating / sell price). Rebuilds the cards if it changed. */
+	void SetCardTopText(ECarCardTopText InTopText);
+
 	/** Rebuilds the cards for InFilter and selects the first one. */
 	void SetFilter(ESwapCarFilter InFilter);
 	void SelectCar(int32 CarIndex);
@@ -46,6 +50,9 @@ public:
 
 	/** Fills "[E]" / "[ESC]" in the footer from input action rows. */
 	void SetKeyActions(const FDataTableRowHandle& InSelectAction, const FDataTableRowHandle& InBackAction);
+
+	/** Texts next to the footer keys, set by the owner screen ("Equip selected car" / "Review sale", "Back", "Browse cars"). */
+	void SetKeyTexts(const FText& InSelectText, const FText& InBackText, const FText& InBrowseText);
 
 protected:
 	virtual void NativePreConstruct() override;
@@ -58,6 +65,8 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Collection") TObjectPtr<UCarDataAsset> CarsData;
 	/** WBP_CarCard spawned into PanelCards for every visible car. */
 	UPROPERTY(EditAnywhere, Category = "Collection") TSubclassOf<UCarCardButtonBase> CardClass;
+	/** Card top line: rating (Swap Car) or "$18,000 / SELL" (Sell Car). Set per instance. */
+	UPROPERTY(EditAnywhere, Category = "Collection") ECarCardTopText CardTopText = ECarCardTopText::Rating;
 
 	ESwapCarFilter Filter = ESwapCarFilter::All;
 	int32 SelectedIndex = INDEX_NONE; // index in CarsData->Cars

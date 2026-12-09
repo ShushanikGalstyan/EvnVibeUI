@@ -161,7 +161,8 @@ void UGarageUserWidget::HandleMenuButtonSelected(UMenuButtonBase* Button)
 	{
 		return; // not one of this screen's buttons
 	}
-	if (Button == SwapCarButtonBase) SwapCarSelectedFrame = GFrameCounter;
+	LastSelectedButton = Button;
+	LastSelectedFrame = GFrameCounter;
 	if (IsValid(ExitKey))
 	{
 		ExitKey->SetActionText(FText::Format(INVTEXT("{0} / Exit Garage"), FText::FromString(ToTitleCase(Button->GetLabel().ToString()))));
@@ -216,18 +217,21 @@ void UGarageUserWidget::HandleRideClicked()
 	UIPrint(TEXT("Button: Ride"));
 	OnMenuAction(TEXT("Ride"));
 }
+bool UGarageUserWidget::SelectOrConfirm(UMenuButtonBase* Button)
+{
+	if (!IsValid(Button)) return false;
+	const bool bSelectedThisFrame = LastSelectedButton.Get() == Button && LastSelectedFrame == GFrameCounter;
+	if (Button->GetSelected() && !bSelectedThisFrame) return true;
+
+	Button->SelectExclusive();
+	UIPrint(FString::Printf(TEXT("Button: %s selected"), *Button->GetLabel().ToString()));
+	return false;
+}
+
 void UGarageUserWidget::HandleSwapCarClicked()
 {
-	if (!IsValid(SwapCarButtonBase)) return;
-
 	// 1st press (click or E) only selects SWAP CAR; pressing it again while selected opens Swap Car.
-	const bool bWasSelected = SwapCarButtonBase->GetSelected() && SwapCarSelectedFrame != GFrameCounter;
-	if (!bWasSelected)
-	{
-		SwapCarButtonBase->SelectExclusive();
-		UIPrint(TEXT("Button: SwapCar selected"));
-		return;
-	}
+	if (!SelectOrConfirm(SwapCarButtonBase)) return;
 	UIPrint(TEXT("Button: SwapCar -> open"));
 	OnMenuAction(TEXT("SwapCar"));
 	OnSwapCarRequested.Broadcast();
@@ -240,9 +244,11 @@ void UGarageUserWidget::HandleCustomizeClicked()
 }
 void UGarageUserWidget::HandleSellCarClicked()
 {
-	if (IsValid(SellCarButtonBase)) SellCarButtonBase->SelectExclusive();
-	UIPrint(TEXT("Button: SellCar"));
+	// 1st press only selects SELL CAR; pressing it again while selected opens Sell Car.
+	if (!SelectOrConfirm(SellCarButtonBase)) return;
+	UIPrint(TEXT("Button: SellCar -> open"));
 	OnMenuAction(TEXT("SellCar"));
+	OnSellCarRequested.Broadcast();
 }
 
 void UGarageUserWidget::HandleRepairClicked()

@@ -1,10 +1,16 @@
 #include "CarInfo.h"
+#include "UI/Common/EvnFormat.h"
 
 #define LOCTEXT_NAMESPACE "CarInfo"
 
 FText FCarInfo::GetRatingText() const
 {
 	return FText::Format(LOCTEXT("Rating", "{0} {1}"), ClassLetter, FText::AsNumber(Rating));
+}
+
+FText FCarInfo::GetSellPriceText() const
+{
+	return FText::Format(LOCTEXT("SellPrice", "{0} / SELL"), FText::FromString(EvnFormat::Money(SellPrice)));
 }
 
 FText FCarInfo::GetClassText() const

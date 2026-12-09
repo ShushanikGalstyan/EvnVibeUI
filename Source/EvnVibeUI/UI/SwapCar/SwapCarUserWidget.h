@@ -46,6 +46,8 @@ protected:
 
 	/** Finds the first UCarCollectionUserWidget in the tree (any instance name). */
 	void ResolveCollection();
+	/** "[E] Equip selected car  [ESC] Back  [A / D] Browse cars" */
+	void ApplyKeyTexts();
 	void HandleCarSelected(int32 CarIndex);
 	void EquipSelected();
 	void WriteEquippedToVM();
