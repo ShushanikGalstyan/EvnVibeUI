@@ -72,7 +72,7 @@ void UMainScreenUserWidget::ShowSwapCar()
 
 void UMainScreenUserWidget::ShowSellCar()
 {
-	if (IsValid(SellCar) && IsValid(Garage)) SellCar->SetVM(Garage->GetGarageVM());
+	if (IsValid(SellCar) && IsValid(Garage)) SellCar->SetVMs(Garage->GetGarageVM(), Garage->GetCarBuildVM());
 	ShowScreen(SellCarIndex);
 }
 

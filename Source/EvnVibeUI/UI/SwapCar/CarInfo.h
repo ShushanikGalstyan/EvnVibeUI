@@ -18,6 +18,10 @@ struct EVNVIBEUI_API FCarInfo
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car", meta = (ClampMin = 0)) int32 Rating = 100;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car") FText Country;           // "RUS"
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car") bool bIsClassic = false; // CLASSIC tab
+	/** Player owns this car: only owned cars are shown in Swap Car / Sell Car collections. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car") bool bIsOwned = true;
+	/** Can be driven. Selling is blocked when this is the player's only usable vehicle. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car") bool bIsUsable = true;
 	/** Money the player gets for selling this car (Sell Car screen). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Car", meta = (ClampMin = 0)) int32 SellPrice = 0;
 

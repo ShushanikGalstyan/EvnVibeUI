@@ -5,13 +5,13 @@
 #include "Engine/DataTable.h"
 #include "TabButtonBase.h"
 #include "CarCardButtonBase.h"
+#include "CarInfo.h"
 #include "CarCollectionUserWidget.generated.h"
 
 class UTextBlock;
 class UPanelWidget;
 class UScrollBox;
 class UCarDataAsset;
-struct FCarInfo;
 class UKeyHintUserWidget;
 class UCarCardButtonBase;
 
@@ -45,6 +45,9 @@ public:
 	/** Rebuilds the cards for InFilter and selects the first one. */
 	void SetFilter(ESwapCarFilter InFilter);
 	void SelectCar(int32 CarIndex);
+	/** Removes a car from this collection (runtime copy only, DA_Cars is never modified) and rebuilds the cards. */
+	void RemoveCar(int32 CarIndex);
+
 	/** -1 / +1: previous / next visible card (wraps around). */
 	void Browse(int32 Direction);
 
@@ -68,8 +71,13 @@ protected:
 	/** Card top line: rating (Swap Car) or "$18,000 / SELL" (Sell Car). Set per instance. */
 	UPROPERTY(EditAnywhere, Category = "Collection") ECarCardTopText CardTopText = ECarCardTopText::Rating;
 
+	/** Runtime copy of CarsData->Cars (filled on first use). Selling removes cars from here, not from the asset. */
+	UPROPERTY(Transient) TArray<FCarInfo> OwnedCars;
+	bool bOwnedCarsFilled = false;
+	void FillOwnedCars();
+
 	ESwapCarFilter Filter = ESwapCarFilter::All;
-	int32 SelectedIndex = INDEX_NONE; // index in CarsData->Cars
+	int32 SelectedIndex = INDEX_NONE; // index in OwnedCars
 	TArray<int32> VisibleIndices;     // CarsData->Cars indices shown with the current filter (card order)
 
 	UPROPERTY(Transient) TArray<TObjectPtr<UCarCardButtonBase>> Cards;

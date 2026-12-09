@@ -7,10 +7,15 @@
 #include "SellCarUserWidget.generated.h"
 
 class UGarageVM;
+class UCarBuildVM;
+class USellConfirmPopupUserWidget;
+class UKeepLastVehiclePopupUserWidget;
 struct FCarInfo;
 class UGlobalHeaderUserWidget;
 class UCarInfoUserWidget;
 class UCarCollectionUserWidget;
+class UTextBlock;
+class UWidgetAnimation;
 
 /**
  * SELL CAR screen: header, right info panel ("01 / SELECTED VEHICLE"), car collection with sell prices.
@@ -22,12 +27,12 @@ class EVNVIBEUI_API USellCarUserWidget : public UCommonActivatableWidget
 	GENERATED_BODY()
 
 public:
-	/** Header stats (money / reputation / followers). Call before ActivateWidget(). */
-	UFUNCTION(BlueprintCallable) void SetVM(UGarageVM* InGarageVM);
+	/** Header stats + money for the sale; CarBuildVM = active car name in the sell popup. Call before ActivateWidget(). */
+	UFUNCTION(BlueprintCallable) void SetVMs(UGarageVM* InGarageVM, UCarBuildVM* InCarBuildVM);
 
-	/** E / second click on the selected card. Param: index in DA_Cars. (Sale confirmation popup comes later.) */
-	DECLARE_MULTICAST_DELEGATE_OneParam(FOnReviewSale, int32);
-	FOnReviewSale OnReviewSale;
+	/** Sale confirmed in the popup. Param: the sold car (already removed from the collection, money added). */
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnCarSold, const FCarInfo&);
+	FOnCarSold OnCarSold;
 
 	DECLARE_MULTICAST_DELEGATE(FOnSellCarClosed);
 	FOnSellCarClosed OnClosed;
@@ -45,7 +50,13 @@ protected:
 	/** "[E] Review sale  [ESC] Back  [A / D] Browse cars" */
 	void ApplyKeyTexts();
 	void HandleCarSelected(int32 CarIndex);
+	/** E / second click: opens the sell confirmation popup for the selected car. */
 	void ReviewSale();
+	void SellSelected();
+	bool IsPopupOpen() const;
+	/** Cars in the collection that can be driven. */
+	int32 GetUsableVehicleCount() const;
+	void HandleSelectAction();
 
 	void HandleBrowseLeftAction();
 	void HandleBrowseRightAction();
@@ -59,11 +70,20 @@ protected:
 	TArray<FUIActionBindingHandle> ActionHandles;
 
 	UPROPERTY(Transient) TObjectPtr<UGarageVM> GarageVM;
+	UPROPERTY(Transient) TObjectPtr<UCarBuildVM> CarBuildVM;
 
 	// --- Widgets
 	/** Title + MONEY / REPUTATION / FOLLOWERS (WBP_GlobalHeader). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UGlobalHeaderUserWidget> GlobalHeader;
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UCarInfoUserWidget> CarInfo;
-	/** Tabs + cards + footer (WBP_CarCollection, CardTopText = SellPrice). Found by class, not by name. */
-	UPROPERTY(Transient) TObjectPtr<UCarCollectionUserWidget> CarCollection;
+	/** Tabs + cards + footer (WBP_CarCollection). */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCarCollectionUserWidget> CarCollection;
+	/** "SELL BMW 3 SERIES (E46)?" popup (WBP_SellConfirm). */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<USellConfirmPopupUserWidget> SellConfirm;
+	/** "KEEP YOUR LAST VEHICLE" popup (WBP_KeepLastVehicle): shown instead of SellConfirm with <= 1 usable car. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeepLastVehiclePopupUserWidget> KeepLastVehicle;
+	/** "VEHICLE SOLD" toast text: "BMW 3 Series removed. +$42,000 received. Autosaved." */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextInfo;
+	/** Toast animation, restarted on every sale. */
+	UPROPERTY(Transient, meta = (BindWidgetAnimOptional)) TObjectPtr<UWidgetAnimation> PlayVehicleSoldAnim;
 };

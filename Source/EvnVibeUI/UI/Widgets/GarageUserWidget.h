@@ -19,6 +19,8 @@ class UStatUserWidget;
 class UCurrentBuildUserWidget;
 class UKeyHintUserWidget;
 class URepairPopupUserWidget;
+class UKeepLastVehiclePopupUserWidget;
+class UCarDataAsset;
 class UGlobalHeaderUserWidget;
 
 UCLASS(Abstract)
@@ -106,6 +108,13 @@ protected:
 
 	/** Repair confirmation popup (opened by the Repair button). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<URepairPopupUserWidget> RepairPopup;
+
+	/** "KEEP YOUR LAST VEHICLE" popup (found by class, any instance name). Shown instead of Sell Car with <= 1 usable car. */
+	UPROPERTY(Transient) TObjectPtr<UKeepLastVehiclePopupUserWidget> KeepLastVehiclePopup;
+	/** DA_Cars: used to count usable vehicles before opening Sell Car. */
+	UPROPERTY(EditAnywhere, Category = "Garage") TObjectPtr<UCarDataAsset> CarsData;
+	int32 GetUsableVehicleCount() const;
+	bool IsAnyPopupOpen() const;
 
 	/** "Repair complete" / "Car wash complete" + its show animation. */
 	void ShowStatusInfo(const FText& InStatus);

@@ -10,14 +10,33 @@
 
 #define LOCTEXT_NAMESPACE "CarCollection"
 
+void UCarCollectionUserWidget::FillOwnedCars()
+{
+	if (bOwnedCarsFilled) return;
+	OwnedCars.Reset();
+	if (IsValid(CarsData))
+	{
+		for (const FCarInfo& Car : CarsData->Cars) if (Car.bIsOwned) OwnedCars.Add(Car);
+	}
+	// In the Designer keep re-reading the asset so edits to DA_Cars show up; at runtime copy once.
+	bOwnedCarsFilled = !IsDesignTime();
+}
+
 const FCarInfo* UCarCollectionUserWidget::GetCarAt(int32 CarIndex) const
 {
-	return IsValid(CarsData) && CarsData->Cars.IsValidIndex(CarIndex) ? &CarsData->Cars[CarIndex] : nullptr;
+	return OwnedCars.IsValidIndex(CarIndex) ? &OwnedCars[CarIndex] : nullptr;
 }
 
 int32 UCarCollectionUserWidget::GetCarCount() const
 {
-	return IsValid(CarsData) ? CarsData->Cars.Num() : 0;
+	return OwnedCars.Num();
+}
+
+void UCarCollectionUserWidget::RemoveCar(int32 CarIndex)
+{
+	if (!OwnedCars.IsValidIndex(CarIndex)) return;
+	OwnedCars.RemoveAt(CarIndex);
+	RebuildCards(); // first card selected again
 }
 
 UCarCardButtonBase* UCarCollectionUserWidget::GetSelectedCard() const
@@ -78,6 +97,7 @@ void UCarCollectionUserWidget::SetFilter(ESwapCarFilter InFilter)
 
 void UCarCollectionUserWidget::RebuildCards()
 {
+	FillOwnedCars();
 	VisibleIndices.Reset();
 	for (int32 i = 0; i < GetCarCount(); ++i)
 	{

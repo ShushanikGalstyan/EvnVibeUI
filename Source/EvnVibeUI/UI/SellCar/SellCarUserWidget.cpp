@@ -4,7 +4,14 @@
 #include "UI/SwapCar/CarCardButtonBase.h"
 #include "UI/SwapCar/CarCollectionUserWidget.h"
 #include "UI/Widgets/GlobalHeaderUserWidget.h"
+#include "UI/SellCar/SellConfirmPopupUserWidget.h"
+#include "UI/Widgets/KeepLastVehiclePopupUserWidget.h"
+#include "UI/VMs/GarageVM.h"
+#include "UI/VMs/CarBuildVM.h"
 #include "UI/Common/UIDebug.h"
+#include "UI/Common/EvnFormat.h"
+#include "Components/TextBlock.h"
+#include "Animation/WidgetAnimation.h"
 #include "Blueprint/WidgetTree.h"
 #include "CommonUITypes.h"
 #include "Input/CommonUIInputTypes.h"
@@ -21,19 +28,37 @@ namespace
 	}
 }
 
-void USellCarUserWidget::SetVM(UGarageVM* InGarageVM)
+void USellCarUserWidget::SetVMs(UGarageVM* InGarageVM, UCarBuildVM* InCarBuildVM)
 {
-	GarageVM = InGarageVM;
+	GarageVM   = InGarageVM;
+	CarBuildVM = InCarBuildVM;
 	if (IsValid(GlobalHeader)) GlobalHeader->SetVM(GarageVM);
 }
 
 void USellCarUserWidget::ResolveCollection()
 {
-	if (!IsValid(CarCollection) && WidgetTree)
+	if ((!IsValid(CarCollection) || !IsValid(SellConfirm) || !IsValid(KeepLastVehicle)) && WidgetTree)
 	{
 		WidgetTree->ForEachWidget([this](UWidget* W)
 		{
 			if (!CarCollection) CarCollection = Cast<UCarCollectionUserWidget>(W);
+			if (!SellConfirm)     SellConfirm     = Cast<USellConfirmPopupUserWidget>(W);
+			if (!KeepLastVehicle) KeepLastVehicle = Cast<UKeepLastVehiclePopupUserWidget>(W);
+		});
+	}
+	if (IsValid(KeepLastVehicle) && !KeepLastVehicle->OnClosed.IsBoundToObject(this))
+	{
+		KeepLastVehicle->OnClosed.AddWeakLambda(this, [this]()
+		{
+			if (IsValid(CarCollection)) if (UWidget* Card = CarCollection->GetSelectedCard()) Card->SetFocus();
+		});
+	}
+	if (IsValid(SellConfirm) && !SellConfirm->OnSellConfirmed.IsBoundToObject(this))
+	{
+		SellConfirm->OnSellConfirmed.AddUObject(this, &ThisClass::SellSelected);
+		SellConfirm->OnClosed.AddWeakLambda(this, [this]()
+		{
+			if (IsValid(CarCollection)) if (UWidget* Card = CarCollection->GetSelectedCard()) Card->SetFocus();
 		});
 	}
 	if (IsValid(CarCollection) && !CarCollection->OnCarSelected.IsBoundToObject(this))
@@ -79,7 +104,7 @@ void USellCarUserWidget::NativeOnInitialized()
 	Fill(BrowseRightAction, TEXT("BrowseRight"));
 
 	if (SellCarHasRow(SelectAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(SelectAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::ReviewSale))));
+		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(SelectAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction))));
 	if (SellCarHasRow(BackAction))
 		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BackAction, false, FSimpleDelegate::CreateWeakLambda(this, [this]() { NativeOnHandleBackAction(); }))));
 	if (SellCarHasRow(BrowseLeftAction))
@@ -95,6 +120,8 @@ void USellCarUserWidget::NativeOnActivated()
 {
 	Super::NativeOnActivated();
 	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	if (IsValid(SellConfirm))     SellConfirm->SetVisibility(ESlateVisibility::Collapsed);     // hidden until E
+	if (IsValid(KeepLastVehicle)) KeepLastVehicle->SetVisibility(ESlateVisibility::Collapsed); // hidden until E
 	if (IsValid(CarCollection)) CarCollection->SetFilter(ESwapCarFilter::All); // first card selected
 }
 
@@ -107,6 +134,9 @@ void USellCarUserWidget::NativeOnDeactivated()
 bool USellCarUserWidget::NativeOnHandleBackAction()
 {
 	if (!IsActivated()) return false;
+	// Popup open -> ESC = Keep vehicle, not back to the Garage.
+	if (IsValid(SellConfirm) && SellConfirm->IsActivated())         { SellConfirm->Cancel(); return true; }
+	if (IsValid(KeepLastVehicle) && KeepLastVehicle->IsActivated()) { KeepLastVehicle->Cancel(); return true; }
 	UIPrint(TEXT("Sell Car: back [ESC] -> Garage"), FColor::Orange);
 	DeactivateWidget();
 	OnClosed.Broadcast();
@@ -120,11 +150,13 @@ UWidget* USellCarUserWidget::NativeGetDesiredFocusTarget() const
 
 void USellCarUserWidget::HandleBrowseLeftAction()
 {
+	if (IsPopupOpen()) return;
 	if (IsValid(CarCollection)) CarCollection->Browse(-1);
 }
 
 void USellCarUserWidget::HandleBrowseRightAction()
 {
+	if (IsPopupOpen()) return;
 	if (IsValid(CarCollection)) CarCollection->Browse(+1);
 }
 
@@ -139,12 +171,79 @@ void USellCarUserWidget::HandleCarSelected(int32 CarIndex)
 	}
 }
 
+bool USellCarUserWidget::IsPopupOpen() const
+{
+	return (IsValid(SellConfirm) && SellConfirm->IsActivated())
+		|| (IsValid(KeepLastVehicle) && KeepLastVehicle->IsActivated());
+}
+
+int32 USellCarUserWidget::GetUsableVehicleCount() const
+{
+	int32 Count = 0;
+	if (IsValid(CarCollection))
+	{
+		for (int32 i = 0; i < CarCollection->GetCarCount(); ++i)
+		{
+			if (CarCollection->GetCarAt(i)->bIsUsable) ++Count;
+		}
+	}
+	return Count;
+}
+
+void USellCarUserWidget::HandleSelectAction()
+{
+	// SellConfirm open -> E = Sell; KeepLastVehicle open -> nothing ("Cannot sell"); otherwise E = Review sale.
+	if (IsValid(SellConfirm) && SellConfirm->IsActivated()) SellConfirm->Confirm();
+	else if (!IsPopupOpen()) ReviewSale();
+}
+
 void USellCarUserWidget::ReviewSale()
 {
 	const FCarInfo* Car = IsValid(CarCollection) ? CarCollection->GetSelectedCar() : nullptr;
+	if (!Car || IsPopupOpen()) return;
+
+	// Selling the only usable vehicle is not allowed -> "KEEP YOUR LAST VEHICLE".
+	const int32 Usable = GetUsableVehicleCount();
+	if (Car->bIsUsable && Usable <= 1)
+	{
+		if (IsValid(KeepLastVehicle))
+		{
+			KeepLastVehicle->SetUsableVehicleCount(Usable);
+			KeepLastVehicle->ActivateWidget();
+		}
+		UIPrint(TEXT("Sell Car: blocked, last usable vehicle"), FColor::Orange);
+		return;
+	}
+	if (!IsValid(SellConfirm)) return;
+
+	const FText ActiveCar = IsValid(CarBuildVM) ? CarBuildVM->GetCarName() : FText::GetEmpty();
+	SellConfirm->Setup(*Car, IsValid(GarageVM) ? GarageVM->GetMoney() : 0, ActiveCar);
+	SellConfirm->ActivateWidget();
+	UIPrint(FString::Printf(TEXT("Sell Car: review sale %s"), *Car->CarName.ToString()), FColor::Green);
+}
+
+void USellCarUserWidget::SellSelected()
+{
+	const FCarInfo* Car = IsValid(CarCollection) ? CarCollection->GetSelectedCar() : nullptr;
 	if (!Car) return;
-	UIPrint(FString::Printf(TEXT("Sell Car: review sale %s for %d"), *Car->CarName.ToString(), Car->SellPrice), FColor::Green);
-	OnReviewSale.Broadcast(CarCollection->GetSelectedIndex());
+
+	const FCarInfo Sold = *Car; // copy: the collection removes it below
+	if (IsValid(GarageVM)) GarageVM->SetMoney(GarageVM->GetMoney() + Sold.SellPrice);
+	CarCollection->RemoveCar(CarCollection->GetSelectedIndex());
+	UIPrint(FString::Printf(TEXT("Sell Car: sold %s for %d"), *Sold.CarName.ToString(), Sold.SellPrice), FColor::Green);
+	OnCarSold.Broadcast(Sold);
+
+	// "VEHICLE SOLD" toast.
+	if (IsValid(TextInfo))
+	{
+		TextInfo->SetText(FText::Format(LOCTEXT("SoldInfo", "{0} removed. +{1} received. Autosaved."),
+			Sold.CarName, FText::FromString(EvnFormat::Money(Sold.SellPrice))));
+	}
+	if (PlayVehicleSoldAnim)
+	{
+		StopAnimation(PlayVehicleSoldAnim);
+		PlayAnimation(PlayVehicleSoldAnim, 0.f); // always from the start
+	}
 }
 
 #undef LOCTEXT_NAMESPACE

@@ -10,6 +10,8 @@
 #include "UI/Widgets/KeyHintUserWidget.h"
 #include "UI/Widgets/CurrentBuildUserWidget.h"
 #include "UI/Widgets/RepairPopupUserWidget.h"
+#include "UI/Widgets/KeepLastVehiclePopupUserWidget.h"
+#include "UI/SwapCar/CarDataAsset.h"
 #include "UI/Widgets/GlobalHeaderUserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
@@ -90,6 +92,22 @@ void UGarageUserWidget::NativeOnInitialized()
 		RepairPopup->SetVisibility(ESlateVisibility::Collapsed); // hidden until Repair is pressed
 		RepairPopup->OnRepaired.AddWeakLambda(this, [this]() { ShowStatusInfo(LOCTEXT("RepairComplete", "Repair complete")); });
 		RepairPopup->OnClosed.AddWeakLambda(this, [this]() { if (IsValid(RepairButtonBase)) RepairButtonBase->SetFocus(); });
+	}
+	if (WidgetTree)
+	{
+		WidgetTree->ForEachWidget([this](UWidget* W)
+		{
+			if (!KeepLastVehiclePopup) KeepLastVehiclePopup = Cast<UKeepLastVehiclePopupUserWidget>(W);
+		});
+	}
+	if (IsValid(KeepLastVehiclePopup))
+	{
+		KeepLastVehiclePopup->SetVisibility(ESlateVisibility::Collapsed); // hidden until Sell Car is blocked
+		KeepLastVehiclePopup->OnClosed.AddWeakLambda(this, [this]() { if (IsValid(SellCarButtonBase)) SellCarButtonBase->SetFocus(); });
+	}
+	if (!CarsData)
+	{
+		CarsData = LoadObject<UCarDataAsset>(nullptr, TEXT("/Game/UI/DataAssets/DA_Cars.DA_Cars"));
 	}
 
 	// --- Input
@@ -177,6 +195,8 @@ void UGarageUserWidget::HandleButtonFocused(UCommonButtonBase* Button)
 
 void UGarageUserWidget::HandleSelectAction()
 {
+	// "KEEP YOUR LAST VEHICLE" open -> E does nothing ("Cannot sell").
+	if (IsValid(KeepLastVehiclePopup) && KeepLastVehiclePopup->IsActivated()) return;
 	// Popup open -> E is the popup's Confirm, not the Garage's.
 	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) { RepairPopup->Confirm(); return; }
 	UIPrint(FString::Printf(TEXT("Input: Select [E] -> %s"), CurrentButton.IsValid() ? *CurrentButton->GetName() : TEXT("none")), FColor::Green);
@@ -193,6 +213,7 @@ void UGarageUserWidget::HandleBackAction()
 {
 	// Popup open -> ESC is the popup's Cancel, not Exit Garage.
 	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) { RepairPopup->Cancel(); return; }
+	if (IsValid(KeepLastVehiclePopup) && KeepLastVehiclePopup->IsActivated()) { KeepLastVehiclePopup->Cancel(); return; }
 	UMenuButtonBase* Sel = GetSelectedMenuButton();
 	UIPrint(FString::Printf(TEXT("Input: Back [ESC] -> %s / Exit Garage"), IsValid(Sel) ? *ToTitleCase(Sel->GetLabel().ToString()) : TEXT("?")), FColor::Orange);
 	OnMenuAction(TEXT("ExitGarage"));
@@ -200,7 +221,7 @@ void UGarageUserWidget::HandleBackAction()
 
 void UGarageUserWidget::HandleEditPlateAction()
 {
-	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) return; // no plate editing behind the popup
+	if (IsAnyPopupOpen()) return; // no plate editing behind a popup
 	UIPrint(TEXT("Input: EditPlate [P] -> edit license plate"), FColor::Yellow);
 	if (IsValid(CurrentBuildUserWidget) && IsValid(CurrentBuildUserWidget->GetLicensePlate()))
 		CurrentBuildUserWidget->GetLicensePlate()->BeginEdit();
@@ -217,6 +238,22 @@ void UGarageUserWidget::HandleRideClicked()
 	UIPrint(TEXT("Button: Ride"));
 	OnMenuAction(TEXT("Ride"));
 }
+int32 UGarageUserWidget::GetUsableVehicleCount() const
+{
+	int32 Count = 0;
+	if (IsValid(CarsData))
+	{
+		for (const FCarInfo& Car : CarsData->Cars) if (Car.bIsOwned && Car.bIsUsable) ++Count;
+	}
+	return Count;
+}
+
+bool UGarageUserWidget::IsAnyPopupOpen() const
+{
+	return (IsValid(RepairPopup) && RepairPopup->IsActivated())
+		|| (IsValid(KeepLastVehiclePopup) && KeepLastVehiclePopup->IsActivated());
+}
+
 bool UGarageUserWidget::SelectOrConfirm(UMenuButtonBase* Button)
 {
 	if (!IsValid(Button)) return false;
@@ -246,6 +283,16 @@ void UGarageUserWidget::HandleSellCarClicked()
 {
 	// 1st press only selects SELL CAR; pressing it again while selected opens Sell Car.
 	if (!SelectOrConfirm(SellCarButtonBase)) return;
+
+	// Only one usable vehicle -> it cannot be sold: show "KEEP YOUR LAST VEHICLE" instead of Sell Car.
+	const int32 Usable = GetUsableVehicleCount();
+	if (Usable <= 1 && IsValid(KeepLastVehiclePopup))
+	{
+		UIPrint(TEXT("Button: SellCar -> blocked (last usable vehicle)"), FColor::Orange);
+		KeepLastVehiclePopup->SetUsableVehicleCount(Usable);
+		KeepLastVehiclePopup->ActivateWidget();
+		return;
+	}
 	UIPrint(TEXT("Button: SellCar -> open"));
 	OnMenuAction(TEXT("SellCar"));
 	OnSellCarRequested.Broadcast();
