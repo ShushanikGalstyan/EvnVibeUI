@@ -7,6 +7,7 @@
 #include "GarageUserWidget.generated.h"
 
 class UImage;
+class USizeBox;
 class UWidgetAnimation;
 class UTextBlock;
 class UCommonButtonBase;
@@ -41,6 +42,7 @@ public:
 	FOnGarageEvent OnSellCarRequested;
 
 protected:
+	virtual void NativePreConstruct() override;
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
 	virtual void NativeDestruct() override;
@@ -108,6 +110,8 @@ protected:
 
 	/** Repair confirmation popup (opened by the Repair button). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<URepairPopupUserWidget> RepairPopup;
+	/** Repair issue block: collapsed by default. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<USizeBox> SizeBoxRepairIssue;
 
 	/** "KEEP YOUR LAST VEHICLE" popup (found by class, any instance name). Shown instead of Sell Car with <= 1 usable car. */
 	UPROPERTY(Transient) TObjectPtr<UKeepLastVehiclePopupUserWidget> KeepLastVehiclePopup;

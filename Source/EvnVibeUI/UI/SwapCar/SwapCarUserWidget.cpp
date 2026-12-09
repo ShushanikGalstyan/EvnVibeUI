@@ -1,4 +1,5 @@
 #include "SwapCarUserWidget.h"
+#include "UI/Widgets/CarDamagedUserWidget.h"
 #include "CarInfo.h"
 #include "CarInfoUserWidget.h"
 #include "CarCardButtonBase.h"
@@ -36,11 +37,12 @@ const FCarInfo* USwapCarUserWidget::GetEquippedCar() const
 
 void USwapCarUserWidget::ResolveCollection()
 {
-	if (!IsValid(CarCollection) && WidgetTree)
+	if ((!IsValid(CarCollection) || !IsValid(CarDamage)) && WidgetTree)
 	{
 		WidgetTree->ForEachWidget([this](UWidget* W)
 		{
 			if (!CarCollection) CarCollection = Cast<UCarCollectionUserWidget>(W);
+			if (!CarDamage)     CarDamage     = Cast<UCarDamagedUserWidget>(W);
 		});
 	}
 	if (IsValid(CarCollection) && !CarCollection->OnCarSelected.IsBoundToObject(this))

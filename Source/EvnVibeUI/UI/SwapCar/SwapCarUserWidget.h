@@ -12,6 +12,7 @@ struct FCarInfo;
 class UGlobalHeaderUserWidget;
 class UCarInfoUserWidget;
 class UCarCollectionUserWidget;
+class UCarDamagedUserWidget;
 
 /**
  * SWAP CAR screen: header, right info panel, car collection (tabs + cards + footer).
@@ -77,4 +78,6 @@ protected:
 	/** Tabs + cards + footer (WBP_CarCollection). Found by class, not by name:
 	    a name bind would also accept a plain panel called "CarCollection" and crash. */
 	UPROPERTY(Transient) TObjectPtr<UCarCollectionUserWidget> CarCollection;
+	/** Damaged owned cars list (WBP_CarDamage). Found by class, not by name. */
+	UPROPERTY(Transient) TObjectPtr<UCarDamagedUserWidget> CarDamage;
 };

@@ -15,6 +15,7 @@
 #include "UI/Widgets/GlobalHeaderUserWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
+#include "Components/SizeBox.h"
 #include "Animation/WidgetAnimation.h"
 #include "Input/CommonUIInputTypes.h"
 
@@ -41,6 +42,12 @@ UGarageUserWidget::UGarageUserWidget(const FObjectInitializer& ObjectInitializer
 	SelectAction.DataTable    = Table; SelectAction.RowName    = TEXT("Select");
 	BackAction.DataTable      = Table; BackAction.RowName      = TEXT("Back");
 	EditPlateAction.DataTable = Table; EditPlateAction.RowName = TEXT("EditPlate");
+}
+
+void UGarageUserWidget::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	if (IsValid(SizeBoxRepairIssue)) SizeBoxRepairIssue->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UGarageUserWidget::NativeOnInitialized()
