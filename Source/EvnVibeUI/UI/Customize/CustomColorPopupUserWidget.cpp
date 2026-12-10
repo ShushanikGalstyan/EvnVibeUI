@@ -3,6 +3,10 @@
 #include "UI/Common/UIDebug.h"
 #include "Components/Image.h"
 #include "Components/Slider.h"
+#include "Components/OverlaySlot.h"
+#include "Components/HorizontalBoxSlot.h"
+#include "Components/PanelWidget.h"
+#include "Blueprint/WidgetTree.h"
 #include "Engine/DataTable.h"
 #include "Engine/Texture2D.h"
 #include "TextureResource.h"
@@ -11,6 +15,20 @@
 
 namespace
 {
+	/** This popup's buttons are narrow: center "label [key]" instead of the wide side paddings of the shared WBPs. */
+	void CustomColorCenterContent(const UUserWidget* Button)
+	{
+		UWidget* Key = IsValid(Button) && Button->WidgetTree ? Button->WidgetTree->FindWidget(TEXT("TextKey")) : nullptr;
+		if (!Key) return;
+		if (UHorizontalBoxSlot* KeySlot = Cast<UHorizontalBoxSlot>(Key->Slot)) KeySlot->SetPadding(FMargin(10.f, 0.f, 0.f, 0.f));
+		UPanelWidget* Content = Key->GetParent();
+		if (UOverlaySlot* ContentSlot = Content ? Cast<UOverlaySlot>(Content->Slot) : nullptr)
+		{
+			ContentSlot->SetPadding(FMargin(0.f));
+			ContentSlot->SetHorizontalAlignment(HAlign_Center);
+		}
+	}
+
 	UTexture2D* CustomColorMakeTexture(int32 W, int32 H)
 	{
 		UTexture2D* T = UTexture2D::CreateTransient(W, H, PF_B8G8R8A8);
@@ -64,6 +82,8 @@ FLinearColor UCustomColorPopupUserWidget::GetColor() const
 void UCustomColorPopupUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
+	CustomColorCenterContent(CancelButtonBase);
+	CustomColorCenterContent(ConfirmButtonBase);
 	if (IsValid(SliderHue)) SliderHue->SetValue(Hue);
 	Refresh();
 }
