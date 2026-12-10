@@ -282,9 +282,11 @@ void UGarageUserWidget::HandleSwapCarClicked()
 }
 void UGarageUserWidget::HandleCustomizeClicked()
 {
-	if (IsValid(CustomizeButtonBase)) CustomizeButtonBase->SelectExclusive();
-	UIPrint(TEXT("Button: Customize"));
+	// 1st press only selects CUSTOMIZE; pressing it again while selected opens Customize.
+	if (!SelectOrConfirm(CustomizeButtonBase)) return;
+	UIPrint(TEXT("Button: Customize -> open"));
 	OnMenuAction(TEXT("Customize"));
+	OnCustomizeRequested.Broadcast();
 }
 void UGarageUserWidget::HandleSellCarClicked()
 {

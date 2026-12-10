@@ -40,6 +40,8 @@ public:
 	FOnGarageEvent OnSwapCarRequested;
 	/** SELL CAR pressed while selected -> the main screen switches to Sell Car. */
 	FOnGarageEvent OnSellCarRequested;
+	/** CUSTOMIZE pressed while selected -> the main screen switches to Customize. */
+	FOnGarageEvent OnCustomizeRequested;
 
 protected:
 	virtual void NativePreConstruct() override;

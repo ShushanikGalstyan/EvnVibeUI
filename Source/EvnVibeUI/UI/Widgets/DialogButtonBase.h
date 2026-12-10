@@ -16,6 +16,10 @@ class EVNVIBEUI_API UDialogButtonBase : public UCommonButtonBase
 
 public:
 	UFUNCTION(BlueprintCallable) void SetInputAction(const FDataTableRowHandle& InAction);
+	/** Overrides LabelText. */
+	UFUNCTION(BlueprintCallable) void SetLabel(const FText& InText);
+	/** Shows / hides ImageIcon (hidden by default). */
+	UFUNCTION(BlueprintCallable) void SetIconVisible(bool bInVisible);
 
 protected:
 	virtual void NativeOnInitialized() override;
@@ -30,7 +34,14 @@ protected:
 	/** Row in DT_CommonInputActions. Pressing that key clicks this button; TextKey shows the key. */
 	UPROPERTY(EditAnywhere, Category = "Dialog") FDataTableRowHandle InputAction;
 
+	/** Text written into TextLabel. Empty -> TextLabel keeps the text typed in the WBP. */
+	UPROPERTY(EditAnywhere, Category = "Dialog") FText LabelText;
+
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextLabel;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextKey;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageBackground;
+	/** Icon after the label (check mark). */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> ImageIcon;
+
+	bool bIconVisible = false;
 };

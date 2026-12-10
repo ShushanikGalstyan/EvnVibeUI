@@ -1,0 +1,89 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "UI/Customize/PaintColor.h"
+#include "UI/Customize/PaintFinish.h"
+#include "PaintPanelUserWidget.generated.h"
+
+class UTextBlock;
+class UHorizontalBox;
+class UFinishButtonBase;
+class UColorSwatchButtonBase;
+class UDialogButtonBase;
+
+/**
+ * PAINT tab: FINISH (Solid / Metallic / Matte / Pearl) + COLOR swatches + EQUIPPED panel (Reset / Paint equipped).
+ * Selecting a finish / color only previews it; "Equip paint" makes it the equipped paint, Reset returns to it.
+ */
+UCLASS(Abstract)
+class EVNVIBEUI_API UPaintPanelUserWidget : public UUserWidget
+{
+	GENERATED_BODY()
+
+public:
+	/** A / D: move the color selection. */
+	void Browse(int32 Direction);
+	/** E: Custom swatch -> asks for the color picker; any other swatch -> equips the previewed paint. */
+	void ConfirmSelected();
+	/** Color picked in the custom color popup. */
+	void SetCustomColor(const FLinearColor& InColor);
+
+	FLinearColor GetPreviewColor() const;
+	EPaintFinish GetPreviewFinish() const { return PreviewFinish; }
+	UWidget* GetSelectedSwatch() const;
+
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnPaintChanged, const FLinearColor&, EPaintFinish);
+	/** Preview color / finish changed (apply to the car material). */
+	FOnPaintChanged OnPaintPreview;
+	/** Paint equipped. */
+	FOnPaintChanged OnPaintEquipped;
+
+	DECLARE_MULTICAST_DELEGATE(FOnCustomColorRequested);
+	FOnCustomColorRequested OnCustomColorRequested;
+
+protected:
+	virtual void NativePreConstruct() override;
+	virtual void NativeOnInitialized() override;
+
+	void BuildSwatches();
+	void SelectColor(int32 InIndex);
+	void SelectFinish(EPaintFinish InFinish);
+	void EquipPreview();
+	void ResetToEquipped();
+	void Refresh();
+	FText GetPaintName(int32 InColorIndex, EPaintFinish InFinish) const;
+
+	/** Swatches, left to right. Empty -> default palette (Arctic ... Custom). */
+	UPROPERTY(EditAnywhere, Category = "Paint") TArray<FPaintColor> Colors;
+	/** Swatch WBP; falls back to /Game/UI/Customize/WBP_ColorSwatch. */
+	UPROPERTY(EditAnywhere, Category = "Paint") TSubclassOf<UColorSwatchButtonBase> SwatchClass;
+
+	UPROPERTY(EditAnywhere, Category = "Paint") int32 EquippedColorIndex = 2; // Graphite
+	UPROPERTY(EditAnywhere, Category = "Paint") EPaintFinish EquippedFinish = EPaintFinish::Metallic;
+	FLinearColor EquippedCustomColor = FLinearColor::White;
+
+	int32 PreviewColorIndex = 2;
+	EPaintFinish PreviewFinish = EPaintFinish::Metallic;
+	FLinearColor PreviewCustomColor = FLinearColor::White;
+
+	UPROPERTY(Transient) TArray<TObjectPtr<UColorSwatchButtonBase>> Swatches;
+
+	// --- Widgets
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UFinishButtonBase> FinishSolid;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UFinishButtonBase> FinishMetallic;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UFinishButtonBase> FinishMatte;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UFinishButtonBase> FinishPearl;
+	/** Swatches are created here from Colors. */
+	UPROPERTY(meta = (BindWidget)) TObjectPtr<UHorizontalBox> HorizontalBoxColors;
+	/** "Graphite Metallic" (previewed paint). */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextPaintName;
+	/** "Current finish · Graphite Metallic" (equipped paint). */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextCurrentFinish;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UDialogButtonBase> ResetButtonBase;
+	/** "Paint equipped ✓" (disabled) / "Equip paint". */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UDialogButtonBase> EquipButtonBase;
+
+private:
+	TArray<UFinishButtonBase*> GetFinishButtons() const;
+};
