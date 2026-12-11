@@ -8,6 +8,7 @@
 
 class UTextBlock;
 class UHorizontalBox;
+class UWidgetSwitcher;
 class UFinishButtonBase;
 class UColorSwatchButtonBase;
 class UDialogButtonBase;
@@ -79,6 +80,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UFinishButtonBase> FinishPearl;
 	/** Swatches are created here from Colors. */
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UHorizontalBox> HorizontalBoxColors;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidgetSwitcher> WidgetSwitcherPaint;
 	/** "Graphite Metallic" (previewed paint). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextPaintName;
 	/** "Current finish · Graphite Metallic" (equipped paint). */
