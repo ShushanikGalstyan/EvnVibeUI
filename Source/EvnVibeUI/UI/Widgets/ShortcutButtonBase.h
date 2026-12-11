@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "CommonButtonBase.h"
 #include "Engine/DataTable.h"
+#include "Styling/SlateBrush.h"
 #include "ShortcutButtonBase.generated.h"
 
 class UImage;
@@ -30,6 +31,8 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Shortcut") FDataTableRowHandle InputAction;
 	/** Written into TextLabel. Empty -> no text (icon only). */
 	UPROPERTY(EditAnywhere, Category = "Shortcut") FText LabelText;
+	/** Empty -> the widget keeps what is set in the WBP. */
+	UPROPERTY(EditAnywhere, Category = "Shortcut") FSlateBrush IconBrush;
 	/** Hides the border (plain hints like "←→ Select character"); Save / Cancel keep it. */
 	UPROPERTY(EditAnywhere, Category = "Shortcut") bool bShowBorder = true;
 

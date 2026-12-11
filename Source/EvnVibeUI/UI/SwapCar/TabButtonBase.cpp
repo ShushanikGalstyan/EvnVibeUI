@@ -1,4 +1,5 @@
 #include "TabButtonBase.h"
+#include "Components/TextBlock.h"
 
 UTabButtonBase::UTabButtonBase(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -10,6 +11,7 @@ UTabButtonBase::UTabButtonBase(const FObjectInitializer& ObjectInitializer)
 void UTabButtonBase::NativePreConstruct()
 {
 	Super::NativePreConstruct();
+	if (!LabelText.IsEmpty() && IsValid(TextLabel)) { TextLabel->SetText(LabelText); }
 	UpdateVisuals();
 }
 
@@ -25,4 +27,10 @@ void UTabButtonBase::UpdateVisuals()
 	{
 		SetSelectedInternal(bTabActive, false, false); // no sound / no broadcast
 	}
+}
+
+void UTabButtonBase::SetLabel(const FText& InText)
+{
+	LabelText = InText;
+	if (IsValid(TextLabel)) { TextLabel->SetText(InText); }
 }

@@ -16,7 +16,8 @@ class EVNVIBEUI_API UMenuButtonBase : public UCommonButtonBase
 public:
 	UMenuButtonBase(const FObjectInitializer& ObjectInitializer);
 
-	/** Text set in the Designer on TextLabel (read-only for code). */
+	UFUNCTION(BlueprintCallable) void SetLabel(const FText& InText);
+	/** LabelText, or the text typed on TextLabel if it is empty. */
 	UFUNCTION(BlueprintPure) FText GetLabel() const;
 
 	/** Selects this button and deselects every other menu button (only one selected at a time). */
@@ -42,6 +43,8 @@ protected:
 	/** Label color while selected (#0B0B0C) / not selected (#C6C6C6). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu") FLinearColor SelectedTextColor = FLinearColor(FColor(0x0B, 0x0B, 0x0C));
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Menu") FLinearColor NormalTextColor   = FLinearColor(FColor(0xC6, 0xC6, 0xC6));
+
+	UPROPERTY(Transient) FText LabelText;
 
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextLabel;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageBackground;

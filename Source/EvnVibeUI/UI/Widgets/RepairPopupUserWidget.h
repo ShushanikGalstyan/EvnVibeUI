@@ -37,6 +37,9 @@ public:
 protected:
 	/** Deactivate + OnClosed. */
 	void Close();
+	virtual void NativePreConstruct() override;
+	/** Writes the texts below into the child widgets. */
+	void ApplyLabels();
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
 	virtual void NativeOnDeactivated() override;
@@ -74,4 +77,8 @@ protected:
 	// --- Indices in WidgetSwitcherContent
 	UPROPERTY(EditAnywhere, Category = "Content", meta = (ClampMin = "0")) int32 ContentIndexDetails = 0;
 	UPROPERTY(EditAnywhere, Category = "Content", meta = (ClampMin = "0")) int32 ContentIndexRepaired = 1;
+
+	// --- Labels of the child widgets
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CancelText = NSLOCTEXT("RepairPopup", "CancelLabel", "Cancel");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText ConfirmText = NSLOCTEXT("RepairPopup", "ConfirmLabel", "Repair");
 };

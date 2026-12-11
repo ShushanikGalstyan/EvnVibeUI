@@ -15,6 +15,7 @@ UMenuButtonBase::UMenuButtonBase(const FObjectInitializer& ObjectInitializer)
 
 FText UMenuButtonBase::GetLabel() const
 {
+	if (!LabelText.IsEmpty()) { return LabelText; }
 	return IsValid(TextLabel) ? TextLabel->GetText() : FText::GetEmpty();
 }
 
@@ -28,6 +29,7 @@ void UMenuButtonBase::NativeOnInitialized()
 void UMenuButtonBase::NativePreConstruct()
 {
 	Super::NativePreConstruct();
+	if (!LabelText.IsEmpty() && IsValid(TextLabel)) { TextLabel->SetText(LabelText); }
 	UpdateSelectionVisuals();
 }
 
@@ -83,4 +85,10 @@ void UMenuButtonBase::UpdateSelectionVisuals()
 	{
 		TextLabel->SetColorAndOpacity(FSlateColor(bIsSelectedNow ? SelectedTextColor : NormalTextColor));
 	}
+}
+
+void UMenuButtonBase::SetLabel(const FText& InText)
+{
+	LabelText = InText;
+	if (IsValid(TextLabel)) { TextLabel->SetText(InText); }
 }

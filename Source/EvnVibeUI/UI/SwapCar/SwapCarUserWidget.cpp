@@ -53,10 +53,16 @@ void USwapCarUserWidget::ApplyKeyTexts()
 void USwapCarUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
+	ApplyLabels();
 	// Designer preview: the collection already selected its first car -> show it in the info panel.
 	ResolveCollection();
 	ApplyKeyTexts();
 	if (IsValid(CarCollection)) { HandleCarSelected(CarCollection->GetSelectedIndex()); }
+}
+
+void USwapCarUserWidget::ApplyLabels()
+{
+	if (IsValid(GlobalHeader)) { GlobalHeader->SetTitle(TitleText); }
 }
 
 void USwapCarUserWidget::NativeOnInitialized()

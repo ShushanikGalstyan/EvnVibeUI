@@ -13,7 +13,14 @@ void UKeepLastVehiclePopupUserWidget::SetUsableVehicleCount(int32 InCount)
 void UKeepLastVehiclePopupUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
+	ApplyLabels();
 	if (IsValid(TextSellingStatus)) { TextSellingStatus->SetText(SellingStatus); }
+}
+
+void UKeepLastVehiclePopupUserWidget::ApplyLabels()
+{
+	if (IsValid(CancelButtonBase)) { CancelButtonBase->SetLabel(CancelText); }
+	if (IsValid(ConfirmButtonBase)) { ConfirmButtonBase->SetLabel(ConfirmText); }
 }
 
 void UKeepLastVehiclePopupUserWidget::NativeOnInitialized()

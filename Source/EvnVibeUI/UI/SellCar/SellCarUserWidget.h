@@ -39,6 +39,8 @@ public:
 
 protected:
 	virtual void NativePreConstruct() override;
+	/** Writes the texts below into the child widgets. */
+	void ApplyLabels();
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
 	virtual void NativeOnDeactivated() override;
@@ -95,4 +97,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Texts") FText BrowseHintText = NSLOCTEXT("SellCar", "KeyBrowse", "Browse cars");
 	UPROPERTY(EditAnywhere, Category = "Texts") FText SelectedHeaderFormat = NSLOCTEXT("SellCar", "Selected", "{0} / SELECTED VEHICLE");
 	UPROPERTY(EditAnywhere, Category = "Texts") FText SoldInfoFormat = NSLOCTEXT("SellCar", "SoldInfo", "{0} removed. +{1} received. Autosaved.");
+
+	// --- Labels of the child widgets
+	UPROPERTY(EditAnywhere, Category = "Texts") FText TitleText = NSLOCTEXT("SellCar", "Title", "SELL CAR");
 };

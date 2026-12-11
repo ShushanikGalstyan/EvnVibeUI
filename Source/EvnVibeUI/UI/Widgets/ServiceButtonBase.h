@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CommonButtonBase.h"
+#include "Styling/SlateBrush.h"
 #include "ServiceButtonBase.generated.h"
 
 class UImage;
@@ -17,13 +18,21 @@ class EVNVIBEUI_API UServiceButtonBase : public UCommonButtonBase
 	GENERATED_BODY()
 
 public:
+	UFUNCTION(BlueprintCallable) void SetLabel(const FText& InText);
+	UFUNCTION(BlueprintCallable) void SetSubLabel(const FText& InText);
 	UFUNCTION(BlueprintCallable) void SetVM(UServiceVM* InVM);
 
 protected:
+	virtual void NativePreConstruct() override;
 	virtual void NativeDestruct() override;
 	void Refresh();
 
 	UPROPERTY(Transient, BlueprintReadOnly) TObjectPtr<UServiceVM> VM;
+
+	UPROPERTY(Transient) FText LabelText;
+	UPROPERTY(Transient) FText SubLabelText;
+	/** Empty -> the widget keeps what is set in the WBP. */
+	UPROPERTY(EditAnywhere, Category = "Service") FSlateBrush IconBrush;
 
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextLabel;
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextSubLabel;

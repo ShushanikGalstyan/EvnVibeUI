@@ -46,6 +46,8 @@ public:
 
 protected:
 	virtual void NativePreConstruct() override;
+	/** Writes the texts below into the child widgets. */
+	void ApplyLabels();
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
 	virtual void NativeDestruct() override;
@@ -209,4 +211,18 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName SellCarActionName = TEXT("SellCar");
 	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName RepairActionName = TEXT("Repair");
 	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName CarWashActionName = TEXT("CarWash");
+
+	// --- Labels of the child widgets
+	UPROPERTY(EditAnywhere, Category = "Texts") FText RideText = NSLOCTEXT("Garage", "Ride", "RIDE");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText SwapCarText = NSLOCTEXT("Garage", "SwapCar", "SWAP CAR");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CustomizeText = NSLOCTEXT("Garage", "Customize", "CUSTOMIZE");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText SellCarText = NSLOCTEXT("Garage", "SellCar", "SELL CAR");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText RepairText = NSLOCTEXT("Garage", "Repair", "REPAIR");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText RepairSubText = NSLOCTEXT("Garage", "RepairSub", "Health (HP)");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CarWashText = NSLOCTEXT("Garage", "CarWash", "CAR WASH");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CarWashSubText = NSLOCTEXT("Garage", "CarWashSub", "Cleanliness");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText SelectCharacterText = NSLOCTEXT("Garage", "SelectCharacter", "Select character");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText ChangeText = NSLOCTEXT("Garage", "Change", "Change");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText SavePlateText = NSLOCTEXT("Garage", "SavePlate", "Save");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CancelPlateText = NSLOCTEXT("Garage", "CancelPlate", "Cancel");
 };

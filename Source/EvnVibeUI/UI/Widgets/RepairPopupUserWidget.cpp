@@ -52,6 +52,18 @@ void URepairPopupUserWidget::UpdateTitle()
 	}
 }
 
+void URepairPopupUserWidget::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	ApplyLabels();
+}
+
+void URepairPopupUserWidget::ApplyLabels()
+{
+	if (IsValid(CancelButtonBase)) { CancelButtonBase->SetLabel(CancelText); }
+	if (IsValid(ConfirmButtonBase)) { ConfirmButtonBase->SetLabel(ConfirmText); }
+}
+
 void URepairPopupUserWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();

@@ -51,8 +51,15 @@ UCarCardButtonBase* UCarCollectionUserWidget::GetSelectedCard() const
 void UCarCollectionUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
+	ApplyLabels();
 	// Show DA_Cars right away (also in the Designer).
 	SetFilter(Filter);
+}
+
+void UCarCollectionUserWidget::ApplyLabels()
+{
+	if (IsValid(AllTabButtonBase)) { AllTabButtonBase->SetLabel(AllTabText); }
+	if (IsValid(ClassicTabButtonBase)) { ClassicTabButtonBase->SetLabel(ClassicTabText); }
 }
 
 void UCarCollectionUserWidget::NativeOnInitialized()

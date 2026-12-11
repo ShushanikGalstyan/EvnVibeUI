@@ -19,6 +19,14 @@ void UServiceButtonBase::SetVM(UServiceVM* InVM)
 	EvnMVVM::BindAll(VM, this, [this] { Refresh(); });
 }
 
+void UServiceButtonBase::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	if (!LabelText.IsEmpty() && IsValid(TextLabel)) { TextLabel->SetText(LabelText); }
+	if (!SubLabelText.IsEmpty() && IsValid(TextSubLabel)) { TextSubLabel->SetText(SubLabelText); }
+	if (IsValid(ImageIcon) && IsValid(IconBrush.GetResourceObject())) { ImageIcon->SetBrush(IconBrush); }
+}
+
 void UServiceButtonBase::NativeDestruct()
 {
 	EvnMVVM::UnbindAll(VM, this);
@@ -32,4 +40,16 @@ void UServiceButtonBase::Refresh()
 	if (IsValid(TextPercent))  { TextPercent->SetText(FormatPercent(VM->GetPercent())); }
 	if (IsValid(ProgressBarPercent)) { ProgressBarPercent->SetPercent(VM->GetPercent()); }
 	if (IsValid(WidgetSwitcherStatus)) { WidgetSwitcherStatus->SetActiveWidgetIndex(VM->GetPercent() >= 1.f ? DoneStatusIndex : NormalStatusIndex); }
+}
+
+void UServiceButtonBase::SetLabel(const FText& InText)
+{
+	LabelText = InText;
+	if (IsValid(TextLabel)) { TextLabel->SetText(InText); }
+}
+
+void UServiceButtonBase::SetSubLabel(const FText& InText)
+{
+	SubLabelText = InText;
+	if (IsValid(TextSubLabel)) { TextSubLabel->SetText(InText); }
 }

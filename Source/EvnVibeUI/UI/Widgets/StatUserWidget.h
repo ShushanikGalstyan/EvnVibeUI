@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Styling/SlateBrush.h"
 #include "StatUserWidget.generated.h"
 
 class UImage;
@@ -18,13 +19,18 @@ class EVNVIBEUI_API UStatUserWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
+	UFUNCTION(BlueprintCallable) void SetTitle(const FText& InText);
 	UFUNCTION(BlueprintCallable) void SetVM(UGarageVM* InVM);
 
 protected:
+	virtual void NativePreConstruct() override;
 	virtual void NativeDestruct() override;
 	void Refresh();
 
 	UPROPERTY(EditAnywhere, Category = "Stat") EGarageStat Stat = EGarageStat::Money;
+	UPROPERTY(Transient) FText TitleText;
+	/** Empty -> the widget keeps what is set in the WBP. */
+	UPROPERTY(EditAnywhere, Category = "Stat") FSlateBrush IconBrush;
 
 	UPROPERTY(Transient) TObjectPtr<UGarageVM> VM;
 

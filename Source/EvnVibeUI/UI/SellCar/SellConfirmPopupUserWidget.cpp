@@ -26,6 +26,18 @@ void USellConfirmPopupUserWidget::Setup(const FCarInfo& InCar, int64 InCurrentMo
 	if (IsValid(ConfirmButtonBase)) { ConfirmButtonBase->SetPrice(InCar.SellPrice); }
 }
 
+void USellConfirmPopupUserWidget::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	ApplyLabels();
+}
+
+void USellConfirmPopupUserWidget::ApplyLabels()
+{
+	if (IsValid(CancelButtonBase)) { CancelButtonBase->SetLabel(CancelText); }
+	if (IsValid(ConfirmButtonBase)) { ConfirmButtonBase->SetLabel(ConfirmText); }
+}
+
 void USellConfirmPopupUserWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();

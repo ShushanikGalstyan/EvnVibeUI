@@ -41,7 +41,25 @@ static FString ToTitleCase(const FString& In)
 void UGarageUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
+	ApplyLabels();
 	if (IsValid(SizeBoxRepairIssue)) { SizeBoxRepairIssue->SetVisibility(ESlateVisibility::Collapsed); }
+}
+
+void UGarageUserWidget::ApplyLabels()
+{
+	if (IsValid(GlobalHeader)) { GlobalHeader->SetTitle(GarageTitleText); }
+	if (IsValid(RideButtonBase)) { RideButtonBase->SetLabel(RideText); }
+	if (IsValid(SwapCarButtonBase)) { SwapCarButtonBase->SetLabel(SwapCarText); }
+	if (IsValid(CustomizeButtonBase)) { CustomizeButtonBase->SetLabel(CustomizeText); }
+	if (IsValid(SellCarButtonBase)) { SellCarButtonBase->SetLabel(SellCarText); }
+	if (IsValid(RepairButtonBase)) { RepairButtonBase->SetLabel(RepairText); }
+	if (IsValid(RepairButtonBase)) { RepairButtonBase->SetSubLabel(RepairSubText); }
+	if (IsValid(CarWashButtonBase)) { CarWashButtonBase->SetLabel(CarWashText); }
+	if (IsValid(CarWashButtonBase)) { CarWashButtonBase->SetSubLabel(CarWashSubText); }
+	if (IsValid(SelectCharacterKey)) { SelectCharacterKey->SetLabel(SelectCharacterText); }
+	if (IsValid(ChangeKey)) { ChangeKey->SetLabel(ChangeText); }
+	if (IsValid(SavePlateButtonBase)) { SavePlateButtonBase->SetLabel(SavePlateText); }
+	if (IsValid(CancelPlateButtonBase)) { CancelPlateButtonBase->SetLabel(CancelPlateText); }
 }
 
 void UGarageUserWidget::NativeOnInitialized()

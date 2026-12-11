@@ -59,6 +59,8 @@ public:
 
 protected:
 	virtual void NativePreConstruct() override;
+	/** Writes the texts below into the child widgets. */
+	void ApplyLabels();
 	virtual void NativeOnInitialized() override;
 
 	void RebuildCards();
@@ -102,4 +104,8 @@ protected:
 
 	// --- Texts
 	UPROPERTY(EditAnywhere, Category = "Texts") FText CountFormat = NSLOCTEXT("CarCollection", "Count", "{0} CARS");
+
+	// --- Labels of the child widgets
+	UPROPERTY(EditAnywhere, Category = "Texts") FText AllTabText = NSLOCTEXT("CarCollection", "AllTab", "ALL");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText ClassicTabText = NSLOCTEXT("CarCollection", "ClassicTab", "Classic");
 };

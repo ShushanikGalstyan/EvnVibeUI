@@ -6,6 +6,7 @@ void UShortcutButtonBase::NativePreConstruct()
 {
 	Super::NativePreConstruct();
 	SetLabel(LabelText);
+	if (IsValid(ImageIcon) && IsValid(IconBrush.GetResourceObject())) { ImageIcon->SetBrush(IconBrush); }
 	if (IsValid(ImageBorder)) { ImageBorder->SetVisibility(bShowBorder ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden); }
 }
 

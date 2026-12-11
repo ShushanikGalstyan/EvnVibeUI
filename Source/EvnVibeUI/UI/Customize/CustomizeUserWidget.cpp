@@ -28,13 +28,25 @@ void UCustomizeUserWidget::SetVMs(UGarageVM* InGarageVM, UCarBuildVM* InCarBuild
 	if (IsValid(CurrentBuild)) { CurrentBuild->SetVM(CarBuildVM); }
 }
 
+void UCustomizeUserWidget::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	ApplyLabels();
+}
+
+void UCustomizeUserWidget::ApplyLabels()
+{
+	if (IsValid(GlobalHeader)) { GlobalHeader->SetTitle(TitleText); }
+	if (IsValid(PaintTab)) { PaintTab->SetLabel(PaintTabText); }
+	if (IsValid(VinylsTab)) { VinylsTab->SetLabel(VinylsTabText); }
+}
+
 void UCustomizeUserWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 	bIsBackHandler = true;
 	BindInputActions();
 	SetupKeyHints();
-	if (IsValid(GlobalHeader)) { GlobalHeader->SetTitle(TitleText); }
 	BindChildEvents();
 }
 

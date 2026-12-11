@@ -39,6 +39,8 @@ public:
 
 protected:
 	virtual void NativePreConstruct() override;
+	/** Writes the texts below into the child widgets. */
+	void ApplyLabels();
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
 	virtual void NativeOnDeactivated() override;
@@ -86,4 +88,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Texts") FText BackHintText = NSLOCTEXT("SwapCar", "KeyBack", "Back");
 	UPROPERTY(EditAnywhere, Category = "Texts") FText BrowseHintText = NSLOCTEXT("SwapCar", "KeyBrowse", "Browse cars");
 	UPROPERTY(EditAnywhere, Category = "Texts") FText BuildIndexFormat = NSLOCTEXT("SwapCar", "BuildIdx", "{0} / YOUR CURRENT BUILD");
+
+	// --- Labels of the child widgets
+	UPROPERTY(EditAnywhere, Category = "Texts") FText TitleText = NSLOCTEXT("SwapCar", "Title", "SWAP CAR");
 };

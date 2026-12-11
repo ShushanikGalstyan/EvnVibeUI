@@ -19,6 +19,18 @@ void UPlateConfirmPopupUserWidget::Setup(const FText& InVehicle, const FText& In
 	}
 }
 
+void UPlateConfirmPopupUserWidget::NativePreConstruct()
+{
+	Super::NativePreConstruct();
+	ApplyLabels();
+}
+
+void UPlateConfirmPopupUserWidget::ApplyLabels()
+{
+	if (IsValid(CancelButtonBase)) { CancelButtonBase->SetLabel(CancelText); }
+	if (IsValid(ConfirmButtonBase)) { ConfirmButtonBase->SetLabel(ConfirmText); }
+}
+
 void UPlateConfirmPopupUserWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();

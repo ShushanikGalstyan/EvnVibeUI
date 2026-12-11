@@ -27,6 +27,9 @@ public:
 	UFUNCTION(BlueprintCallable) void Cancel();
 
 protected:
+	virtual void NativePreConstruct() override;
+	/** Writes the texts below into the child widgets. */
+	void ApplyLabels();
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
 	virtual void NativeOnDeactivated() override;
@@ -44,4 +47,8 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextMoneyAfter;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCancelButtonBase> CancelButtonBase;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UConfirmButtonBase> ConfirmButtonBase;
+
+	// --- Labels of the child widgets
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CancelText = NSLOCTEXT("PlateConfirm", "CancelLabel", "Cancel");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText ConfirmText = NSLOCTEXT("PlateConfirm", "ConfirmLabel", "Save");
 };

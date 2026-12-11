@@ -62,10 +62,16 @@ void USellCarUserWidget::ApplyKeyTexts()
 void USellCarUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
+	ApplyLabels();
 	// Designer preview: show the collection's selected car in the info panel.
 	ResolveCollection();
 	ApplyKeyTexts();
 	if (IsValid(CarCollection)) { HandleCarSelected(CarCollection->GetSelectedIndex()); }
+}
+
+void USellCarUserWidget::ApplyLabels()
+{
+	if (IsValid(GlobalHeader)) { GlobalHeader->SetTitle(TitleText); }
 }
 
 void USellCarUserWidget::NativeOnInitialized()

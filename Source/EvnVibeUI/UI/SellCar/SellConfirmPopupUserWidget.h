@@ -34,6 +34,9 @@ public:
 protected:
 	/** Deactivate + OnClosed. */
 	void Close();
+	virtual void NativePreConstruct() override;
+	/** Writes the texts below into the child widgets. */
+	void ApplyLabels();
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
 	virtual void NativeOnDeactivated() override;
@@ -56,4 +59,8 @@ protected:
 	// --- Texts
 	UPROPERTY(EditAnywhere, Category = "Texts") FText TitleFormat = NSLOCTEXT("SellConfirm", "Title", "SELL {0}?");
 	UPROPERTY(EditAnywhere, Category = "Texts") FText DescriptionFormat = NSLOCTEXT("SellConfirm", "Desc", "The {0} and its saved customization will leave your collection. Your active {1} remains available.");
+
+	// --- Labels of the child widgets
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CancelText = NSLOCTEXT("SellConfirm", "CancelLabel", "Keep vehicle");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText ConfirmText = NSLOCTEXT("SellConfirm", "ConfirmLabel", "Sell");
 };

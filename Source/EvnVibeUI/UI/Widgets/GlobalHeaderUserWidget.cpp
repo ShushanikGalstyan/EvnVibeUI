@@ -5,7 +5,15 @@
 void UGlobalHeaderUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
+	ApplyLabels();
 	if (!Title.IsEmpty()) { SetTitle(Title); }
+}
+
+void UGlobalHeaderUserWidget::ApplyLabels()
+{
+	if (IsValid(MoneyStatUserWidget)) { MoneyStatUserWidget->SetTitle(MoneyText); }
+	if (IsValid(ReputationStatUserWidget)) { ReputationStatUserWidget->SetTitle(ReputationText); }
+	if (IsValid(FollowersStatUserWidget)) { FollowersStatUserWidget->SetTitle(FollowersText); }
 }
 
 void UGlobalHeaderUserWidget::SetVM(UGarageVM* InVM)

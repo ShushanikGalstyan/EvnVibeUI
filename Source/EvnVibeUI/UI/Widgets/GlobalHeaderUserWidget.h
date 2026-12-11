@@ -24,6 +24,8 @@ public:
 
 protected:
 	virtual void NativePreConstruct() override;
+	/** Writes the texts below into the child widgets. */
+	void ApplyLabels();
 
 	/** Set per instance in the Designer ("GARAGE", "SWAP CAR", ...). */
 	UPROPERTY(EditAnywhere, Category = "Header") FText Title;
@@ -33,4 +35,9 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UStatUserWidget> MoneyStatUserWidget;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UStatUserWidget> ReputationStatUserWidget;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UStatUserWidget> FollowersStatUserWidget;
+
+	// --- Labels of the child widgets
+	UPROPERTY(EditAnywhere, Category = "Texts") FText MoneyText = NSLOCTEXT("GlobalHeader", "Money", "MONEY");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText ReputationText = NSLOCTEXT("GlobalHeader", "Reputation", "REPUTATION");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText FollowersText = NSLOCTEXT("GlobalHeader", "Followers", "FOLLOWERS");
 };
