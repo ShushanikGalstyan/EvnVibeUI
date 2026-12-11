@@ -23,7 +23,7 @@ public:
 	UFUNCTION(BlueprintCallable) void SetUsableVehicleCount(int32 InCount);
 
 	/** Same as pressing Back (used when the owner screen receives ESC). */
-	void Cancel();
+	UFUNCTION(BlueprintCallable) void Cancel();
 
 	DECLARE_MULTICAST_DELEGATE(FOnPopupClosed);
 	FOnPopupClosed OnClosed;

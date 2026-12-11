@@ -24,7 +24,7 @@ void USwapCarUserWidget::SetVMs(UGarageVM* InGarageVM, UCarBuildVM* InCarBuildVM
 {
 	GarageVM   = InGarageVM;
 	CarBuildVM = InCarBuildVM;
-	if (IsValid(GlobalHeader)) GlobalHeader->SetVM(GarageVM);
+	if (IsValid(GlobalHeader)) { GlobalHeader->SetVM(GarageVM); }
 }
 
 const FCarInfo* USwapCarUserWidget::GetEquippedCar() const
@@ -45,7 +45,7 @@ void USwapCarUserWidget::ApplyKeyTexts()
 {
 	if (IsValid(CarCollection))
 	{
-		CarCollection->SetKeyTexts(LOCTEXT("KeyEquip", "Equip selected car"), LOCTEXT("KeyBack", "Back"), LOCTEXT("KeyBrowse", "Browse cars"));
+		CarCollection->SetKeyTexts(SelectHintText, BackHintText, BrowseHintText);
 		CarCollection->SetCardTopText(ECarCardTopText::Rating); // cards: "D 100"
 	}
 }
@@ -56,7 +56,7 @@ void USwapCarUserWidget::NativePreConstruct()
 	// Designer preview: the collection already selected its first car -> show it in the info panel.
 	ResolveCollection();
 	ApplyKeyTexts();
-	if (IsValid(CarCollection)) HandleCarSelected(CarCollection->GetSelectedIndex());
+	if (IsValid(CarCollection)) { HandleCarSelected(CarCollection->GetSelectedIndex()); }
 }
 
 void USwapCarUserWidget::NativeOnInitialized()
@@ -67,7 +67,7 @@ void USwapCarUserWidget::NativeOnInitialized()
 
 	auto Bind = [this](const FDataTableRowHandle& Action, const FSimpleDelegate& Delegate)
 	{
-		if (SwapCarHasRow(Action)) ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(Action, false, Delegate)));
+		if (SwapCarHasRow(Action)) { ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(Action, false, Delegate))); }
 	};
 	Bind(SelectAction,      FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction));
 	// ESC: explicit binding (bIsBackHandler alone needs CommonUI's default back action in project settings).
@@ -75,7 +75,7 @@ void USwapCarUserWidget::NativeOnInitialized()
 	Bind(BrowseLeftAction,  FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowse, -1));
 	Bind(BrowseRightAction, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowse, +1));
 
-	if (IsValid(CarCollection)) CarCollection->SetKeyActions(SelectAction, BackAction);
+	if (IsValid(CarCollection)) { CarCollection->SetKeyActions(SelectAction, BackAction); }
 	ApplyKeyTexts();
 }
 
@@ -85,7 +85,7 @@ void USwapCarUserWidget::NativeOnActivated()
 	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 
 	// Opens on ALL with the first card selected.
-	if (IsValid(CarCollection)) CarCollection->SetFilter(ESwapCarFilter::All);
+	if (IsValid(CarCollection)) { CarCollection->SetFilter(ESwapCarFilter::All); }
 }
 
 void USwapCarUserWidget::NativeOnDeactivated()
@@ -96,7 +96,7 @@ void USwapCarUserWidget::NativeOnDeactivated()
 
 bool USwapCarUserWidget::NativeOnHandleBackAction()
 {
-	if (!IsActivated()) return false;
+	if (!IsActivated()) { return false; }
 	UIPrint(TEXT("Swap Car: back [ESC] -> Garage"), FColor::Orange);
 	DeactivateWidget();
 	OnClosed.Broadcast();
@@ -110,32 +110,32 @@ UWidget* USwapCarUserWidget::NativeGetDesiredFocusTarget() const
 
 void USwapCarUserWidget::HandleBrowse(int32 Dir)
 {
-	if (IsValid(CarCollection)) CarCollection->Browse(Dir);
+	if (IsValid(CarCollection)) { CarCollection->Browse(Dir); }
 }
 
 void USwapCarUserWidget::HandleCarSelected(int32 CarIndex)
 {
 	const FCarInfo* Car = IsValid(CarCollection) ? CarCollection->GetCarAt(CarIndex) : nullptr;
-	if (Car && IsValid(CarInfo)) CarInfo->SetCar(*Car, CarIndex == EquippedIndex, CarIndex);
+	if (Car && IsValid(CarInfo)) { CarInfo->SetCar(*Car, CarIndex == EquippedIndex, CarIndex); }
 }
 
 void USwapCarUserWidget::EquipSelected()
 {
-	if (!IsValid(CarCollection) || !CarCollection->GetSelectedCar()) return;
+	if (!IsValid(CarCollection) || !CarCollection->GetSelectedCar()) { return; }
 
 	EquippedIndex = CarCollection->GetSelectedIndex();
 	WriteEquippedToVM();
 	HandleCarSelected(EquippedIndex); // header -> "01 / EQUIPPED VEHICLE"
-	if (const FCarInfo* Car = GetEquippedCar()) UIPrint(FString::Printf(TEXT("Swap Car: equipped %s"), *Car->CarName.ToString()), FColor::Green);
+	if (const FCarInfo* Car = GetEquippedCar()) { UIPrint(FString::Printf(TEXT("Swap Car: equipped %s"), *Car->CarName.ToString()), FColor::Green); }
 	OnCarEquipped.Broadcast(EquippedIndex);
 }
 
 void USwapCarUserWidget::WriteEquippedToVM()
 {
 	const FCarInfo* Car = GetEquippedCar();
-	if (!IsValid(CarBuildVM) || !Car) return;
+	if (!IsValid(CarBuildVM) || !Car) { return; }
 
-	CarBuildVM->SetBuildIndex(FText::Format(LOCTEXT("BuildIdx", "{0} / YOUR CURRENT BUILD"), FText::FromString(FString::Printf(TEXT("%02d"), EquippedIndex + 1))));
+	CarBuildVM->SetBuildIndex(FText::Format(BuildIndexFormat, FText::FromString(FString::Printf(TEXT("%02d"), EquippedIndex + 1))));
 	CarBuildVM->SetCarName(FText::FromString(Car->CarName.ToString().ToUpper()));
 	CarBuildVM->SetCarClass(Car->GetClassText());
 	CarBuildVM->SetCountry(Car->Country);

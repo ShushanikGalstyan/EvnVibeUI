@@ -5,18 +5,18 @@
 void UGlobalHeaderUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
-	if (!Title.IsEmpty()) SetTitle(Title);
+	if (!Title.IsEmpty()) { SetTitle(Title); }
 }
 
 void UGlobalHeaderUserWidget::SetVM(UGarageVM* InVM)
 {
-	if (IsValid(MoneyStatUserWidget))      MoneyStatUserWidget->SetVM(InVM);
-	if (IsValid(ReputationStatUserWidget)) ReputationStatUserWidget->SetVM(InVM);
-	if (IsValid(FollowersStatUserWidget))  FollowersStatUserWidget->SetVM(InVM);
+	if (IsValid(MoneyStatUserWidget))      { MoneyStatUserWidget->SetVM(InVM); }
+	if (IsValid(ReputationStatUserWidget)) { ReputationStatUserWidget->SetVM(InVM); }
+	if (IsValid(FollowersStatUserWidget))  { FollowersStatUserWidget->SetVM(InVM); }
 }
 
 void UGlobalHeaderUserWidget::SetTitle(const FText& InTitle)
 {
 	Title = InTitle;
-	if (IsValid(TextTitle)) TextTitle->SetText(Title);
+	if (IsValid(TextTitle)) { TextTitle->SetText(Title); }
 }

@@ -34,4 +34,8 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCarStatRowUserWidget> AccelerationStat;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCarStatRowUserWidget> BrakingStat;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCarStatRowUserWidget> DriftingStat;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText EquippedHeaderFormat = NSLOCTEXT("CarInfo", "Equipped", "{0} / EQUIPPED VEHICLE");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText PreviewHeaderText = NSLOCTEXT("CarInfo", "Preview", "VEHICLE PREVIEW");
 };

@@ -36,10 +36,6 @@ protected:
 	template <typename TScreen> void ShowWithGarageVMs(TScreen* Screen, int32 Index);
 	void ShowScreen(int32 Index);
 
-	static constexpr int32 GarageIndex  = 0;
-	static constexpr int32 SwapCarIndex = 1;
-	static constexpr int32 SellCarIndex = 2;
-	static constexpr int32 CustomizeIndex = 3;
 
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UWidgetSwitcher> WidgetSwitcherScreens;
 
@@ -50,4 +46,10 @@ protected:
 
 	/** Screen widget for a switcher index (nullptr if missing). */
 	UCommonActivatableWidget* GetScreen(int32 Index) const;
+
+	// --- Indices in WidgetSwitcherScreens
+	UPROPERTY(EditAnywhere, Category = "Screens", meta = (ClampMin = "0")) int32 GarageIndex = 0;
+	UPROPERTY(EditAnywhere, Category = "Screens", meta = (ClampMin = "0")) int32 SwapCarIndex = 1;
+	UPROPERTY(EditAnywhere, Category = "Screens", meta = (ClampMin = "0")) int32 SellCarIndex = 2;
+	UPROPERTY(EditAnywhere, Category = "Screens", meta = (ClampMin = "0")) int32 CustomizeIndex = 3;
 };

@@ -22,16 +22,17 @@ class EVNVIBEUI_API UPaintPanelUserWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
+	UPaintPanelUserWidget(const FObjectInitializer& ObjectInitializer);
 	/** A / D: move the color selection. */
-	void Browse(int32 Direction);
+	UFUNCTION(BlueprintCallable) void Browse(int32 Direction);
 	/** E: Custom swatch -> asks for the color picker; any other swatch -> equips the previewed paint. */
-	void ConfirmSelected();
+	UFUNCTION(BlueprintCallable) void ConfirmSelected();
 	/** Color picked in the custom color popup. */
-	void SetCustomColor(const FLinearColor& InColor);
+	UFUNCTION(BlueprintCallable) void SetCustomColor(const FLinearColor& InColor);
 
-	FLinearColor GetPreviewColor() const;
-	EPaintFinish GetPreviewFinish() const { return PreviewFinish; }
-	UWidget* GetSelectedSwatch() const;
+	UFUNCTION(BlueprintPure) FLinearColor GetPreviewColor() const;
+	UFUNCTION(BlueprintPure) EPaintFinish GetPreviewFinish() const { return PreviewFinish; }
+	UFUNCTION(BlueprintPure) UWidget* GetSelectedSwatch() const;
 
 	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnPaintChanged, const FLinearColor&, EPaintFinish);
 	/** Preview color / finish changed (apply to the car material). */
@@ -88,4 +89,14 @@ protected:
 
 private:
 	TArray<UFinishButtonBase*> GetFinishButtons() const;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText PaintNameFormat = NSLOCTEXT("PaintPanel", "PaintName", "{0} {1}");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CurrentFinishFormat = NSLOCTEXT("PaintPanel", "CurrentFinish", "Current finish · {0}");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText EquippedText = NSLOCTEXT("PaintPanel", "Equipped", "Paint equipped");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText EquipText = NSLOCTEXT("PaintPanel", "Equip", "Equip paint");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText ResetText = NSLOCTEXT("PaintPanel", "Reset", "Reset");
+
+	// --- Look
+	UPROPERTY(EditAnywhere, Category = "Paint") float SwatchPadding = 3.f;
 };

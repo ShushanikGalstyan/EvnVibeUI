@@ -35,6 +35,12 @@ struct EVNVIBEUI_API FCarInfo
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stats", meta = (ClampMin = 0, ClampMax = 100)) int32 Braking = 72;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stats", meta = (ClampMin = 0, ClampMax = 100)) int32 Drifting = 58;
 
+	// Values of a full / empty bar.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stat Range", meta = (ClampMin = 1)) float MaxStat = 100.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stat Range", meta = (ClampMin = 1)) float MaxTopSpeedKmh = 350.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stat Range") float BestAcceleration = 2.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stat Range") float WorstAcceleration = 15.f;
+
 	/** "D 100" */
 	FText GetRatingText() const;
 	/** "$18,000 / SELL" */
@@ -46,14 +52,9 @@ struct EVNVIBEUI_API FCarInfo
 	FText GetAccelerationText() const;
 
 	/** 0..1 fill for the stat bars. Acceleration: faster (smaller) = fuller. */
-	float GetHandlingPercent() const { return Handling / 100.f; }
+	float GetHandlingPercent() const { return FMath::Clamp(Handling / MaxStat, 0.f, 1.f); }
 	float GetTopSpeedPercent() const { return FMath::Clamp(TopSpeedKmh / MaxTopSpeedKmh, 0.f, 1.f); }
 	float GetAccelerationPercent() const;
-	float GetBrakingPercent() const  { return Braking / 100.f; }
-	float GetDriftingPercent() const { return Drifting / 100.f; }
-
-	// --- Stat bar ranges (shared scale between cars)
-	static constexpr float MaxTopSpeedKmh    = 350.f;
-	static constexpr float BestAcceleration  = 2.5f; // full bar
-	static constexpr float WorstAcceleration = 15.f; // empty bar
+	float GetBrakingPercent() const  { return FMath::Clamp(Braking / MaxStat, 0.f, 1.f); }
+	float GetDriftingPercent() const { return FMath::Clamp(Drifting / MaxStat, 0.f, 1.f); }
 };

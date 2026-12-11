@@ -80,4 +80,10 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCarCollectionUserWidget> CarCollection;
 	/** Damaged owned cars list (WBP_CarDamage). Found by class, not by name. */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCarDamagedUserWidget> CarDamage;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText SelectHintText = NSLOCTEXT("SwapCar", "KeyEquip", "Equip selected car");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText BackHintText = NSLOCTEXT("SwapCar", "KeyBack", "Back");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText BrowseHintText = NSLOCTEXT("SwapCar", "KeyBrowse", "Browse cars");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText BuildIndexFormat = NSLOCTEXT("SwapCar", "BuildIdx", "{0} / YOUR CURRENT BUILD");
 };

@@ -20,7 +20,7 @@ public:
 	UFUNCTION(BlueprintCallable) void SetVM(UGarageVM* InVM);
 
 	UFUNCTION(BlueprintCallable) void SetTitle(const FText& InTitle);
-	const FText& GetTitle() const { return Title; }
+	UFUNCTION(BlueprintPure) const FText& GetTitle() const { return Title; }
 
 protected:
 	virtual void NativePreConstruct() override;

@@ -37,6 +37,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Evn|Widget Builder")
 	static UWidget* FindWidget(UWidgetBlueprint* WidgetBlueprint, FName Name);
 
+	/** Renames a widget of the tree. False if OldName is missing or NewName is taken. */
+	UFUNCTION(BlueprintCallable, Category = "Evn|Widget Builder")
+	static bool RenameWidget(UWidgetBlueprint* WidgetBlueprint, FName OldName, FName NewName);
+
 	/** Marks the WBP modified and compiles it. */
 	UFUNCTION(BlueprintCallable, Category = "Evn|Widget Builder")
 	static bool CompileWidgetBlueprint(UWidgetBlueprint* WidgetBlueprint);

@@ -34,8 +34,8 @@ void UCarCardButtonBase::NativeDestruct()
 void UCarCardButtonBase::SetCar(const FCarInfo& InCar, ECarCardTopText InTopText)
 {
 	Car = InCar;
-	if (IsValid(TextRating)) TextRating->SetText(InTopText == ECarCardTopText::SellPrice ? Car.GetSellPriceText() : Car.GetRatingText());
-	if (IsValid(TextName))   TextName->SetText(Car.CarName);
+	if (IsValid(TextRating)) { TextRating->SetText(InTopText == ECarCardTopText::SellPrice ? Car.GetSellPriceText() : Car.GetRatingText()); }
+	if (IsValid(TextName))   { TextName->SetText(Car.CarName); }
 	if (IsValid(ImageThumbnail) && !Car.Thumbnail.IsNull())
 	{
 		ImageThumbnail->SetBrushFromSoftTexture(Car.Thumbnail);

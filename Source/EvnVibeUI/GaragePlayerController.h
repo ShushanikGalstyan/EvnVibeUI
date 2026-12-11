@@ -7,7 +7,7 @@
 class UCommonActivatableWidget;
 
 /** Shows the main screen (Garage / Swap Car) on Play. */
-UCLASS()
+UCLASS(Config = Game)
 class EVNVIBEUI_API AGaragePlayerController : public APlayerController
 {
 	GENERATED_BODY()
@@ -18,7 +18,8 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
-	UPROPERTY(EditAnywhere, Category = "UI")
+	/** Root screen. Set in Config/DefaultGame.ini. */
+	UPROPERTY(Config, EditAnywhere, Category = "UI")
 	TSoftClassPtr<UCommonActivatableWidget> ScreenClass;
 
 	UPROPERTY(Transient)

@@ -15,9 +15,9 @@ class EVNVIBEUI_API UKeyHintUserWidget : public UUserWidget
 
 public:
 	/** Fills "[KEY]" + action name from a CommonUI input action row. */
-	void SetInputAction(const FDataTableRowHandle& InAction);
+	UFUNCTION(BlueprintCallable) void SetInputAction(const FDataTableRowHandle& InAction);
 	UFUNCTION(BlueprintCallable) void SetActionText(const FText& InText);
-	static FText GetKeyboardKeyText(const FDataTableRowHandle& InAction);
+	UFUNCTION(BlueprintPure) static FText GetKeyboardKeyText(const FDataTableRowHandle& InAction);
 
 protected:
 	/** KeyText / ActionText -> text blocks (empty ones are skipped). */

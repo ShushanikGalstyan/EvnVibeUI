@@ -36,4 +36,8 @@ protected:
 
 	/** Index 0 = percent < 100, index 1 = percent is 100. */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidgetSwitcher> WidgetSwitcherStatus;
+
+	// --- Indices in WidgetSwitcherStatus
+	UPROPERTY(EditAnywhere, Category = "Service", meta = (ClampMin = "0")) int32 NormalStatusIndex = 0;
+	UPROPERTY(EditAnywhere, Category = "Service", meta = (ClampMin = "0")) int32 DoneStatusIndex = 1;
 };

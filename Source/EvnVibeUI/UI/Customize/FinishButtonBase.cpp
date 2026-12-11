@@ -12,13 +12,13 @@ UFinishButtonBase::UFinishButtonBase(const FObjectInitializer& ObjectInitializer
 void UFinishButtonBase::NativePreConstruct()
 {
 	Super::NativePreConstruct();
-	if (IsValid(TextLabel)) TextLabel->SetText(FText::FromString(PaintFinish::GetDisplayName(Finish).ToString().ToUpper()));
+	if (IsValid(TextLabel)) { TextLabel->SetText(FText::FromString(PaintFinish::GetDisplayName(Finish).ToString().ToUpper())); }
 	UpdateVisuals();
 }
 
 void UFinishButtonBase::SetFinishSelected(bool bInSelected)
 {
-	if (GetSelected() != bInSelected) SetSelectedInternal(bInSelected, false, false);
+	if (GetSelected() != bInSelected) { SetSelectedInternal(bInSelected, false, false); }
 	UpdateVisuals();
 }
 
@@ -37,6 +37,6 @@ void UFinishButtonBase::NativeOnDeselected(bool bBroadcast)
 void UFinishButtonBase::UpdateVisuals()
 {
 	const bool bSel = GetSelected();
-	if (IsValid(ImageSelected)) ImageSelected->SetVisibility(bSel ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
-	if (IsValid(TextLabel))     TextLabel->SetColorAndOpacity(bSel ? SelectedTextColor : NormalTextColor);
+	if (IsValid(ImageSelected)) { ImageSelected->SetVisibility(bSel ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden); }
+	if (IsValid(TextLabel))     { TextLabel->SetColorAndOpacity(bSel ? SelectedTextColor : NormalTextColor); }
 }

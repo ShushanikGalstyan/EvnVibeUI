@@ -16,10 +16,10 @@ namespace EvnFormat
 		FString Grouped;
 		for (int32 Index = 0; Index < IntPart.Len(); ++Index)
 		{
-			if (Index > 0 && (IntPart.Len() - Index) % 3 == 0) Grouped.AppendChar(TEXT(','));
+			if (Index > 0 && (IntPart.Len() - Index) % 3 == 0) { Grouped.AppendChar(TEXT(',')); }
 			Grouped.AppendChar(IntPart[Index]);
 		}
-		if (Decimals > 0) Grouped += TEXT(".") + FracPart;
+		if (Decimals > 0) { Grouped += TEXT(".") + FracPart; }
 		return bNegative ? TEXT("-") + Grouped : Grouped;
 	}
 

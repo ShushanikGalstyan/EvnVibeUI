@@ -8,14 +8,11 @@
 
 UCommonActivatableWidget* UMainScreenUserWidget::GetScreen(int32 Index) const
 {
-	switch (Index)
-	{
-	case GarageIndex:  return Garage;
-	case SwapCarIndex: return SwapCar;
-	case SellCarIndex: return SellCar;
-	case CustomizeIndex: return Customize;
-	default:           return nullptr;
-	}
+	if (Index == GarageIndex)    { return Garage; }
+	if (Index == SwapCarIndex)   { return SwapCar; }
+	if (Index == SellCarIndex)   { return SellCar; }
+	if (Index == CustomizeIndex) { return Customize; }
+	return nullptr;
 }
 
 void UMainScreenUserWidget::NativeOnInitialized()
@@ -28,9 +25,9 @@ void UMainScreenUserWidget::NativeOnInitialized()
 		Garage->OnSellCarRequested.AddUObject(this, &ThisClass::ShowSellCar);
 		Garage->OnCustomizeRequested.AddUObject(this, &ThisClass::ShowCustomize);
 	}
-	if (IsValid(SwapCar)) SwapCar->OnClosed.AddUObject(this, &ThisClass::ShowGarage);
-	if (IsValid(SellCar)) SellCar->OnClosed.AddUObject(this, &ThisClass::ShowGarage);
-	if (IsValid(Customize)) Customize->OnClosed.AddUObject(this, &ThisClass::ShowGarage);
+	if (IsValid(SwapCar)) { SwapCar->OnClosed.AddUObject(this, &ThisClass::ShowGarage); }
+	if (IsValid(SellCar)) { SellCar->OnClosed.AddUObject(this, &ThisClass::ShowGarage); }
+	if (IsValid(Customize)) { Customize->OnClosed.AddUObject(this, &ThisClass::ShowGarage); }
 
 	if (!IsValid(Garage) || !IsValid(SwapCar) || !IsValid(SellCar) || !IsValid(Customize))
 	{
@@ -59,7 +56,7 @@ template <typename TScreen>
 void UMainScreenUserWidget::ShowWithGarageVMs(TScreen* Screen, int32 Index)
 {
 	// The screen shows the Garage's money / stats and writes into the Garage's build VM.
-	if (IsValid(Screen) && IsValid(Garage)) Screen->SetVMs(Garage->GetGarageVM(), Garage->GetCarBuildVM());
+	if (IsValid(Screen) && IsValid(Garage)) { Screen->SetVMs(Garage->GetGarageVM(), Garage->GetCarBuildVM()); }
 	ShowScreen(Index);
 }
 
@@ -69,19 +66,19 @@ void UMainScreenUserWidget::ShowCustomize() { ShowWithGarageVMs(Customize.Get(),
 
 void UMainScreenUserWidget::ShowScreen(int32 Index)
 {
-	if (IsValid(WidgetSwitcherScreens)) WidgetSwitcherScreens->SetActiveWidgetIndex(Index);
+	if (IsValid(WidgetSwitcherScreens)) { WidgetSwitcherScreens->SetActiveWidgetIndex(Index); }
 
 	// Deactivate every hidden screen first so its input bindings stop, then activate the visible one.
-	for (int32 i = GarageIndex; i <= CustomizeIndex; ++i)
+	for (const int32 i : { GarageIndex, SwapCarIndex, SellCarIndex, CustomizeIndex })
 	{
 		UCommonActivatableWidget* Screen = GetScreen(i);
-		if (i != Index && IsValid(Screen) && Screen->IsActivated()) Screen->DeactivateWidget();
+		if (i != Index && IsValid(Screen) && Screen->IsActivated()) { Screen->DeactivateWidget(); }
 	}
 
 	if (UCommonActivatableWidget* Show = GetScreen(Index))
 	{
 		Show->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-		if (!Show->IsActivated()) Show->ActivateWidget();
-		if (UWidget* Focus = Show->GetDesiredFocusTarget()) Focus->SetFocus();
+		if (!Show->IsActivated()) { Show->ActivateWidget(); }
+		if (UWidget* Focus = Show->GetDesiredFocusTarget()) { Focus->SetFocus(); }
 	}
 }

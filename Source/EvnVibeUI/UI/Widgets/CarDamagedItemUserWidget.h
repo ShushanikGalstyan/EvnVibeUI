@@ -21,4 +21,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextCarName;
 	/** "0% HP" (the dot between them is static in the WBP). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextHPInfo;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText HPFormat = NSLOCTEXT("CarDamagedItem", "HP", "{0}% HP");
 };

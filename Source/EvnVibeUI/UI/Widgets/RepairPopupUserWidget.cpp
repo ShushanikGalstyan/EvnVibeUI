@@ -13,12 +13,6 @@
 
 #define LOCTEXT_NAMESPACE "RepairPopup"
 
-namespace
-{
-	constexpr int32 ContentIndexDetails  = 0;
-	constexpr int32 ContentIndexRepaired = 1;
-}
-
 void URepairPopupUserWidget::SetVMs(UGarageVM* InGarageVM, UServiceVM* InServiceVM, UCarBuildVM* InCarBuildVM)
 {
 	UnbindVMs();
@@ -28,15 +22,19 @@ void URepairPopupUserWidget::SetVMs(UGarageVM* InGarageVM, UServiceVM* InService
 
 	// Any VM change (car name, money, price, percent) refreshes the popup.
 	for (UMVVMViewModelBase* VM : TArray<UMVVMViewModelBase*>{ GarageVM, ServiceVM })
-		if (IsValid(VM)) EvnMVVM::BindAll(VM, this, [this]() { Refresh(); });
-	if (IsValid(CarBuildVM)) EvnMVVM::BindAll(CarBuildVM, this, [this]() { UpdateTitle(); });
+	{
+		if (IsValid(VM)) { EvnMVVM::BindAll(VM, this, [this]() { Refresh(); }); }
+	}
+	if (IsValid(CarBuildVM)) { EvnMVVM::BindAll(CarBuildVM, this, [this]() { UpdateTitle(); }); }
 	Refresh();
 }
 
 void URepairPopupUserWidget::UnbindVMs()
 {
 	for (UMVVMViewModelBase* VM : TArray<UMVVMViewModelBase*>{ GarageVM, ServiceVM, CarBuildVM })
-		if (IsValid(VM)) EvnMVVM::UnbindAll(VM, this);
+	{
+		if (IsValid(VM)) { EvnMVVM::UnbindAll(VM, this); }
+	}
 }
 
 void URepairPopupUserWidget::NativeDestruct()
@@ -50,7 +48,7 @@ void URepairPopupUserWidget::UpdateTitle()
 	if (IsValid(TextTitle) && IsValid(CarBuildVM))
 	{
 		// "REPAIR <VEHICLE NAME>?"
-		TextTitle->SetText(FText::Format(LOCTEXT("Title", "REPAIR {0}?"), FText::FromString(CarBuildVM->GetCarName().ToString().ToUpper())));
+		TextTitle->SetText(FText::Format(TitleFormat, FText::FromString(CarBuildVM->GetCarName().ToString().ToUpper())));
 	}
 }
 
@@ -59,8 +57,8 @@ void URepairPopupUserWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	bIsBackHandler = true; // ESC closes the popup
 
-	if (IsValid(CancelButtonBase))  CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCancelClicked);
-	if (IsValid(ConfirmButtonBase)) ConfirmButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleConfirmClicked);
+	if (IsValid(CancelButtonBase))  { CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCancelClicked); }
+	if (IsValid(ConfirmButtonBase)) { ConfirmButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleConfirmClicked); }
 }
 
 void URepairPopupUserWidget::NativeOnActivated()
@@ -69,7 +67,7 @@ void URepairPopupUserWidget::NativeOnActivated()
 	SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 
 	// Every time the popup opens it starts on the details page.
-	if (IsValid(WidgetSwitcherContent)) WidgetSwitcherContent->SetActiveWidgetIndex(ContentIndexDetails);
+	if (IsValid(WidgetSwitcherContent)) { WidgetSwitcherContent->SetActiveWidgetIndex(ContentIndexDetails); }
 	Refresh();
 }
 
@@ -93,21 +91,21 @@ UWidget* URepairPopupUserWidget::NativeGetDesiredFocusTarget() const
 void URepairPopupUserWidget::Refresh()
 {
 	UpdateTitle();
-	if (!IsValid(GarageVM) || !IsValid(ServiceVM)) return;
+	if (!IsValid(GarageVM) || !IsValid(ServiceVM)) { return; }
 
 	const int32 Price = ServiceVM->GetPrice();
 	if (IsValid(TextCurrentHP))
 	{
-		TextCurrentHP->SetText(FText::FromString(FString::Printf(TEXT("%s → 100%%"), *EvnFormat::Percent(ServiceVM->GetPercent()))));
+		TextCurrentHP->SetText(FText::Format(HPChangeFormat, FText::FromString(EvnFormat::Percent(ServiceVM->GetPercent()))));
 	}
-	if (IsValid(TextRepairCost)) TextRepairCost->SetText(FText::FromString(EvnFormat::Money(Price)));
-	if (IsValid(TextMoneyAfter)) TextMoneyAfter->SetText(FText::FromString(EvnFormat::Money(GarageVM->GetMoney() - Price)));
+	if (IsValid(TextRepairCost)) { TextRepairCost->SetText(FText::FromString(EvnFormat::Money(Price))); }
+	if (IsValid(TextMoneyAfter)) { TextMoneyAfter->SetText(FText::FromString(EvnFormat::Money(GarageVM->GetMoney() - Price))); }
 	UpdateConfirmPrice();
 }
 
 void URepairPopupUserWidget::UpdateConfirmPrice()
 {
-	if (!IsValid(ConfirmButtonBase)) return;
+	if (!IsValid(ConfirmButtonBase)) { return; }
 
 	// Price stays visible on both pages (details and after Repair).
 	if (IsValid(ServiceVM))
@@ -129,7 +127,7 @@ void URepairPopupUserWidget::HandleConfirmClicked()
 		return;
 	}
 
-	if (!IsValid(GarageVM) || !IsValid(ServiceVM)) return;
+	if (!IsValid(GarageVM) || !IsValid(ServiceVM)) { return; }
 	if (GarageVM->GetMoney() < ServiceVM->GetPrice() || ServiceVM->GetPercent() >= 1.f)
 	{
 		UIPrint(TEXT("Repair: not enough money or already at 100%"), FColor::Red);
@@ -139,7 +137,7 @@ void URepairPopupUserWidget::HandleConfirmClicked()
 	GarageVM->SetMoney(GarageVM->GetMoney() - ServiceVM->GetPrice());
 	ServiceVM->SetPercent(1.f);
 
-	if (IsValid(WidgetSwitcherContent)) WidgetSwitcherContent->SetActiveWidgetIndex(ContentIndexRepaired);
+	if (IsValid(WidgetSwitcherContent)) { WidgetSwitcherContent->SetActiveWidgetIndex(ContentIndexRepaired); }
 	UpdateConfirmPrice();
 	UIPrint(TEXT("Repair complete"), FColor::Green);
 	OnRepaired.Broadcast();

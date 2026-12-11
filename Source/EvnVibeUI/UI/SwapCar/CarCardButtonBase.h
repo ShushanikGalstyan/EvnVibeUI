@@ -28,8 +28,8 @@ class EVNVIBEUI_API UCarCardButtonBase : public UCommonButtonBase
 public:
 	UCarCardButtonBase(const FObjectInitializer& ObjectInitializer);
 
-	void SetCar(const FCarInfo& InCar, ECarCardTopText InTopText = ECarCardTopText::Rating);
-	const FCarInfo& GetCar() const { return Car; }
+	UFUNCTION(BlueprintCallable) void SetCar(const FCarInfo& InCar, ECarCardTopText InTopText = ECarCardTopText::Rating);
+	UFUNCTION(BlueprintPure) const FCarInfo& GetCar() const { return Car; }
 
 	/** Selects this card and deselects all the others. */
 	UFUNCTION(BlueprintCallable) void SelectExclusive();

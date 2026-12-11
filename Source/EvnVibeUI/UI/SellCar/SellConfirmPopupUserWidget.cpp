@@ -13,17 +13,17 @@ void USellConfirmPopupUserWidget::Setup(const FCarInfo& InCar, int64 InCurrentMo
 {
 	if (IsValid(TextTitle))
 	{
-		TextTitle->SetText(FText::Format(LOCTEXT("Title", "SELL {0}?"), FText::FromString(InCar.CarName.ToString().ToUpper())));
+		TextTitle->SetText(FText::Format(TitleFormat, FText::FromString(InCar.CarName.ToString().ToUpper())));
 	}
 	if (IsValid(TextDescription))
 	{
 		TextDescription->SetText(FText::Format(
-			LOCTEXT("Desc", "The {0} and its saved customization will leave your collection. Your active {1} remains available."),
+			DescriptionFormat,
 			InCar.CarName, InActiveCarName));
 	}
-	if (IsValid(TextSalePrice))  TextSalePrice->SetText(FText::FromString(EvnFormat::Money(InCar.SellPrice)));
-	if (IsValid(TextMoneyAfter)) TextMoneyAfter->SetText(FText::FromString(EvnFormat::Money(InCurrentMoney + InCar.SellPrice)));
-	if (IsValid(ConfirmButtonBase)) ConfirmButtonBase->SetPrice(InCar.SellPrice);
+	if (IsValid(TextSalePrice))  { TextSalePrice->SetText(FText::FromString(EvnFormat::Money(InCar.SellPrice))); }
+	if (IsValid(TextMoneyAfter)) { TextMoneyAfter->SetText(FText::FromString(EvnFormat::Money(InCurrentMoney + InCar.SellPrice))); }
+	if (IsValid(ConfirmButtonBase)) { ConfirmButtonBase->SetPrice(InCar.SellPrice); }
 }
 
 void USellConfirmPopupUserWidget::NativeOnInitialized()
@@ -31,8 +31,8 @@ void USellConfirmPopupUserWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	bIsBackHandler = true; // ESC = Keep vehicle
 
-	if (IsValid(CancelButtonBase))  CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::Cancel);
-	if (IsValid(ConfirmButtonBase)) ConfirmButtonBase->OnClicked().AddUObject(this, &ThisClass::Confirm);
+	if (IsValid(CancelButtonBase))  { CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::Cancel); }
+	if (IsValid(ConfirmButtonBase)) { ConfirmButtonBase->OnClicked().AddUObject(this, &ThisClass::Confirm); }
 }
 
 void USellConfirmPopupUserWidget::NativeOnActivated()
@@ -60,7 +60,7 @@ UWidget* USellConfirmPopupUserWidget::NativeGetDesiredFocusTarget() const
 
 void USellConfirmPopupUserWidget::Confirm()
 {
-	if (!IsActivated()) return;
+	if (!IsActivated()) { return; }
 	UIPrint(TEXT("Sell popup: sell"), FColor::Green);
 	OnSellConfirmed.Broadcast();
 	Close();
@@ -68,7 +68,7 @@ void USellConfirmPopupUserWidget::Confirm()
 
 void USellConfirmPopupUserWidget::Cancel()
 {
-	if (!IsActivated()) return;
+	if (!IsActivated()) { return; }
 	UIPrint(TEXT("Sell popup: keep vehicle"), FColor::Orange);
 	Close();
 }

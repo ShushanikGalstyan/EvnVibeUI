@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "CommonButtonBase.h"
 #include "Engine/DataTable.h"
+#include "Input/Events.h"
 #include "DialogButtonBase.generated.h"
 
 class UImage;
@@ -17,7 +18,7 @@ class EVNVIBEUI_API UDialogButtonBase : public UCommonButtonBase
 
 public:
 	/** Narrow buttons: "label [key]" centered instead of the wide side paddings. */
-	void CenterContent();
+	UFUNCTION(BlueprintCallable) void CenterContent();
 	UFUNCTION(BlueprintCallable) void SetInputAction(const FDataTableRowHandle& InAction);
 	/** Overrides LabelText. */
 	UFUNCTION(BlueprintCallable) void SetLabel(const FText& InText);
@@ -27,6 +28,16 @@ public:
 protected:
 	virtual void NativeOnInitialized() override;
 	virtual void NativePreConstruct() override;
+	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
+	virtual void HandleTriggeringActionCommited() override;
+	virtual void HandleTriggeringActionCommited(bool& bPassthrough) override;
+
+	/** CommonUI fires on any Additional Key alone. A modifier there (Ctrl / Shift / Alt) means a combo: "Ctrl+S" only together. */
+	bool IsComboIncomplete() const;
+	void HandlePreInputKeyDown(const FKeyEvent& KeyEvent);
+	FKeyEvent LastKeyEvent;
+	FDelegateHandle PreInputKeyHandle;
 
 	void ApplyInputAction();
 	void UpdateTextKey();
@@ -49,4 +60,8 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> ImageIcon;
 
 	bool bIconVisible = false;
+
+	// --- CenterContent paddings
+	UPROPERTY(EditAnywhere, Category = "Dialog") FMargin CenteredKeyPadding = FMargin(10.f, 0.f, 0.f, 0.f);
+	UPROPERTY(EditAnywhere, Category = "Dialog") FMargin CenteredContentPadding = FMargin(0.f);
 };

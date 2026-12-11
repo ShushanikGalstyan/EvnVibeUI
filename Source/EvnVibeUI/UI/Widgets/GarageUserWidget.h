@@ -15,6 +15,7 @@ class UGarageVM;
 class UServiceVM;
 class UCarBuildVM;
 class UMenuButtonBase;
+class UPlateConfirmPopupUserWidget;
 class UServiceButtonBase;
 class UStatUserWidget;
 class UCurrentBuildUserWidget;
@@ -91,6 +92,13 @@ protected:
 	// --- Edit plate mode (P): title "EDIT PLATE" + plate shortcuts in the footer instead of Select / Exit
 	void EnterPlateEdit();
 	void ExitPlateEdit(bool bSave);
+	bool IsPlateConfirmOpen() const;
+	/** Footer Save: opens "SAVE PLATE NUMBER?". */
+	void HandleSavePlate();
+	/** Footer Cancel / ESC: closes the popup, or leaves the edit mode. */
+	void HandleCancelPlate();
+	/** Popup confirmed: pays and saves the plate. */
+	void HandlePlateConfirmed();
 	void SetFooterMode(bool bInPlateEdit);
 	bool bEditingPlate = false;
 	FText TitleBeforePlateEdit;
@@ -148,6 +156,8 @@ protected:
 
 	/** "KEEP YOUR LAST VEHICLE" popup (found by class, any instance name). Shown instead of Sell Car with <= 1 usable car. */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeepLastVehiclePopupUserWidget> KeepLastVehiclePopup;
+	/** "SAVE PLATE NUMBER?" (WBP_PlateConfirmPopup), opened by Save while editing the plate. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UPlateConfirmPopupUserWidget> PlateConfirmPopup;
 	/** DA_Cars: used to count usable vehicles before opening Sell Car. */
 	UPROPERTY(EditAnywhere, Category = "Garage") TObjectPtr<UCarDataAsset> CarsData;
 	int32 GetUsableVehicleCount() const;
@@ -161,4 +171,35 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageBackground;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageHeaderBackground;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageFooterBackground;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText RepairCompleteText = NSLOCTEXT("Garage", "RepairComplete", "Repair complete");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CarWashCompleteText = NSLOCTEXT("Garage", "CarWashComplete", "Car wash complete");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText EditPlateTitleText = NSLOCTEXT("Garage", "EditPlateTitle", "EDIT PLATE");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText GarageTitleText = NSLOCTEXT("Garage", "GarageTitle", "GARAGE");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartBuildIndex = NSLOCTEXT("Garage", "BuildIdx", "01 / YOUR CURRENT BUILD");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartCarName = NSLOCTEXT("Garage", "CarName", "LADA PRIORA");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartCarClass = NSLOCTEXT("Garage", "CarClass", "STARTER / CLASS D");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartCountry = NSLOCTEXT("Garage", "Country", "RUS");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartRating = NSLOCTEXT("Garage", "Rating", "D 100");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartPlateNumber = NSLOCTEXT("Garage", "Plate", "68 SF 569");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartPlateCountryCode = NSLOCTEXT("Garage", "PlateCC", "AM");
+
+	// --- Values
+	UPROPERTY(EditAnywhere, Category = "Texts") FText ExitGarageFormat = NSLOCTEXT("Garage", "ExitGarage", "{0} / Exit Garage");
+	UPROPERTY(EditAnywhere, Category = "Start Values") int32 StartMoney = 490272;
+	UPROPERTY(EditAnywhere, Category = "Start Values") float StartReputation = 1.47f;
+	UPROPERTY(EditAnywhere, Category = "Start Values") int32 StartFollowers = 50;
+	UPROPERTY(EditAnywhere, Category = "Start Values") int32 RepairPrice = 1800;
+	UPROPERTY(EditAnywhere, Category = "Start Values", meta = (ClampMin = "0", ClampMax = "1")) float StartRepairPercent = 0.92f;
+	UPROPERTY(EditAnywhere, Category = "Start Values") int32 CarWashPrice = 250;
+	UPROPERTY(EditAnywhere, Category = "Start Values", meta = (ClampMin = "0", ClampMax = "1")) float StartCarWashPercent = 0.64f;
+	// Names passed to OnMenuAction.
+	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName ExitGarageActionName = TEXT("ExitGarage");
+	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName RideActionName = TEXT("Ride");
+	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName SwapCarActionName = TEXT("SwapCar");
+	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName CustomizeActionName = TEXT("Customize");
+	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName SellCarActionName = TEXT("SellCar");
+	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName RepairActionName = TEXT("Repair");
+	UPROPERTY(EditAnywhere, Category = "Menu Actions") FName CarWashActionName = TEXT("CarWash");
 };

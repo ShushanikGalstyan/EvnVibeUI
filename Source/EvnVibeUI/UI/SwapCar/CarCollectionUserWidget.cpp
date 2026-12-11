@@ -12,11 +12,14 @@
 
 void UCarCollectionUserWidget::FillOwnedCars()
 {
-	if (bOwnedCarsFilled) return;
+	if (bOwnedCarsFilled) { return; }
 	OwnedCars.Reset();
 	if (IsValid(CarsData))
 	{
-		for (const FCarInfo& Car : CarsData->Cars) if (Car.bIsOwned) OwnedCars.Add(Car);
+		for (const FCarInfo& Car : CarsData->Cars)
+		{
+			if (Car.bIsOwned) { OwnedCars.Add(Car); }
+		}
 	}
 	// In the Designer keep re-reading the asset so edits to DA_Cars show up; at runtime copy once.
 	bOwnedCarsFilled = !IsDesignTime();
@@ -34,7 +37,7 @@ int32 UCarCollectionUserWidget::GetCarCount() const
 
 void UCarCollectionUserWidget::RemoveCar(int32 CarIndex)
 {
-	if (!OwnedCars.IsValidIndex(CarIndex)) return;
+	if (!OwnedCars.IsValidIndex(CarIndex)) { return; }
 	OwnedCars.RemoveAt(CarIndex);
 	RebuildCards(); // first card selected again
 }
@@ -55,34 +58,34 @@ void UCarCollectionUserWidget::NativePreConstruct()
 void UCarCollectionUserWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
-	if (IsValid(AllTabButtonBase))     AllTabButtonBase->OnClicked().AddWeakLambda(this, [this]() { SetFilter(ESwapCarFilter::All); });
-	if (IsValid(ClassicTabButtonBase)) ClassicTabButtonBase->OnClicked().AddWeakLambda(this, [this]() { SetFilter(ESwapCarFilter::Classic); });
+	if (IsValid(AllTabButtonBase))     { AllTabButtonBase->OnClicked().AddWeakLambda(this, [this]() { SetFilter(ESwapCarFilter::All); }); }
+	if (IsValid(ClassicTabButtonBase)) { ClassicTabButtonBase->OnClicked().AddWeakLambda(this, [this]() { SetFilter(ESwapCarFilter::Classic); }); }
 }
 
 void UCarCollectionUserWidget::SetKeyActions(const FDataTableRowHandle& InSelectAction, const FDataTableRowHandle& InBackAction)
 {
-	if (IsValid(EquipKey) && !InSelectAction.IsNull()) EquipKey->SetInputAction(InSelectAction);
-	if (IsValid(BackKey) && !InBackAction.IsNull())    BackKey->SetInputAction(InBackAction);
+	if (IsValid(EquipKey) && !InSelectAction.IsNull()) { EquipKey->SetInputAction(InSelectAction); }
+	if (IsValid(BackKey) && !InBackAction.IsNull())    { BackKey->SetInputAction(InBackAction); }
 }
 
 void UCarCollectionUserWidget::SetKeyTexts(const FText& InSelectText, const FText& InBackText, const FText& InBrowseText)
 {
-	if (IsValid(EquipKey))  EquipKey->SetActionText(InSelectText);
-	if (IsValid(BackKey))   BackKey->SetActionText(InBackText);
-	if (IsValid(BrowseKey)) BrowseKey->SetActionText(InBrowseText);
+	if (IsValid(EquipKey))  { EquipKey->SetActionText(InSelectText); }
+	if (IsValid(BackKey))   { BackKey->SetActionText(InBackText); }
+	if (IsValid(BrowseKey)) { BrowseKey->SetActionText(InBrowseText); }
 }
 
 void UCarCollectionUserWidget::UpdateCountText()
 {
 	if (IsValid(TextCollectionCount))
 	{
-		TextCollectionCount->SetText(FText::Format(LOCTEXT("Count", "{0} CARS"), FText::AsNumber(VisibleIndices.Num())));
+		TextCollectionCount->SetText(FText::Format(CountFormat, FText::AsNumber(VisibleIndices.Num())));
 	}
 }
 
 void UCarCollectionUserWidget::SetCardTopText(ECarCardTopText InTopText)
 {
-	if (CardTopText == InTopText) return;
+	if (CardTopText == InTopText) { return; }
 	CardTopText = InTopText;
 	RebuildCards();
 }
@@ -90,8 +93,8 @@ void UCarCollectionUserWidget::SetCardTopText(ECarCardTopText InTopText)
 void UCarCollectionUserWidget::SetFilter(ESwapCarFilter InFilter)
 {
 	Filter = InFilter;
-	if (IsValid(AllTabButtonBase))     AllTabButtonBase->SetTabActive(Filter == ESwapCarFilter::All);
-	if (IsValid(ClassicTabButtonBase)) ClassicTabButtonBase->SetTabActive(Filter == ESwapCarFilter::Classic);
+	if (IsValid(AllTabButtonBase))     { AllTabButtonBase->SetTabActive(Filter == ESwapCarFilter::All); }
+	if (IsValid(ClassicTabButtonBase)) { ClassicTabButtonBase->SetTabActive(Filter == ESwapCarFilter::Classic); }
 	RebuildCards();
 }
 
@@ -107,7 +110,7 @@ void UCarCollectionUserWidget::RebuildCards()
 		PanelCards->ClearChildren();
 		if (IsValid(CardClass.Get()))
 		{
-			for (const int32 CarIndex : VisibleIndices) AddCard(CarIndex);
+			for (const int32 CarIndex : VisibleIndices) { AddCard(CarIndex); }
 		}
 		else if (!IsDesignTime())
 		{
@@ -125,7 +128,7 @@ void UCarCollectionUserWidget::UpdateVisibleIndices()
 	VisibleIndices.Reset();
 	for (int32 i = 0; i < GetCarCount(); ++i)
 	{
-		if (Filter == ESwapCarFilter::All || GetCarAt(i)->bIsClassic) VisibleIndices.Add(i);
+		if (Filter == ESwapCarFilter::All || GetCarAt(i)->bIsClassic) { VisibleIndices.Add(i); }
 	}
 }
 
@@ -133,22 +136,22 @@ void UCarCollectionUserWidget::AddCard(int32 CarIndex)
 {
 	const FCarInfo* Car = GetCarAt(CarIndex);
 	UCarCardButtonBase* Card = Car ? CreateWidget<UCarCardButtonBase>(this, CardClass) : nullptr;
-	if (!IsValid(Card)) return;
+	if (!IsValid(Card)) { return; }
 
 	Card->SetCar(*Car, CardTopText);
 	Card->OnClicked().AddWeakLambda(this, [this, CarIndex]()
 	{
 		// First click selects, clicking the selected card confirms it.
-		if (SelectedIndex == CarIndex) OnCarConfirmed.Broadcast(CarIndex);
-		else SelectCar(CarIndex);
+		if (SelectedIndex == CarIndex) { OnCarConfirmed.Broadcast(CarIndex); }
+		else { SelectCar(CarIndex); }
 	});
 	Card->OnFocusReceived().AddWeakLambda(this, [this, CarIndex]()
 	{
 		// Keyboard / gamepad navigation selects the focused card.
 		// A mouse press also focuses the card: skip it, otherwise the click that follows
 		// would see the card as already selected and equip it on the first click.
-		if (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetPressedMouseButtons().Num() > 0) return;
-		if (SelectedIndex != CarIndex) SelectCar(CarIndex);
+		if (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetPressedMouseButtons().Num() > 0) { return; }
+		if (SelectedIndex != CarIndex) { SelectCar(CarIndex); }
 	});
 	PanelCards->AddChild(Card);
 	Cards.Add(Card);
@@ -163,19 +166,19 @@ void UCarCollectionUserWidget::SelectCar(int32 CarIndex)
 	{
 		Card->SelectExclusive();
 		// Keep the selected card on screen (A / D / arrows past the visible cards).
-		if (IsValid(ScrollBoxCards)) ScrollBoxCards->ScrollWidgetIntoView(Card, true, EDescendantScrollDestination::IntoView);
+		if (IsValid(ScrollBoxCards)) { ScrollBoxCards->ScrollWidgetIntoView(Card, true, EDescendantScrollDestination::IntoView); }
 	}
 
-	if (GetCarAt(SelectedIndex)) OnCarSelected.Broadcast(SelectedIndex);
+	if (GetCarAt(SelectedIndex)) { OnCarSelected.Broadcast(SelectedIndex); }
 }
 
 void UCarCollectionUserWidget::Browse(int32 Direction)
 {
-	if (VisibleIndices.Num() == 0) return;
+	if (VisibleIndices.Num() == 0) { return; }
 	const int32 Cur  = FMath::Max(VisibleIndices.Find(SelectedIndex), 0);
 	const int32 Next = (Cur + Direction + VisibleIndices.Num()) % VisibleIndices.Num();
 	SelectCar(VisibleIndices[Next]);
-	if (UCarCardButtonBase* Card = GetSelectedCard()) Card->SetFocus();
+	if (UCarCardButtonBase* Card = GetSelectedCard()) { Card->SetFocus(); }
 }
 
 #undef LOCTEXT_NAMESPACE

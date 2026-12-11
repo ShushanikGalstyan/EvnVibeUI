@@ -18,7 +18,7 @@ class EVNVIBEUI_API UStatUserWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	void SetVM(UGarageVM* InVM);
+	UFUNCTION(BlueprintCallable) void SetVM(UGarageVM* InVM);
 
 protected:
 	virtual void NativeDestruct() override;

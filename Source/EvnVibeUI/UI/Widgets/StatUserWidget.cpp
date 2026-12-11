@@ -19,7 +19,7 @@ void UStatUserWidget::NativeDestruct()
 
 void UStatUserWidget::Refresh()
 {
-	if (!IsValid(VM) || !IsValid(TextValue)) return;
+	if (!IsValid(VM) || !IsValid(TextValue)) { return; }
 
 	double Value = 0.0;
 	int32 Decimals = 0;

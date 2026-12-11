@@ -22,25 +22,28 @@ namespace
 	}
 }
 
+UPaintPanelUserWidget::UPaintPanelUserWidget(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	// Defaults only: editable in Class Defaults -> Paint -> Colors.
+	Colors = {
+		PaintPanelMakeColor(TEXT("Arctic"),   0xFCFCFC),
+		PaintPanelMakeColor(TEXT("Silver"),   0xA8A9AC),
+		PaintPanelMakeColor(TEXT("Graphite"), 0x4F5053),
+		PaintPanelMakeColor(TEXT("Obsidian"), 0x18191C),
+		PaintPanelMakeColor(TEXT("Ruby"),     0xA21D32),
+		PaintPanelMakeColor(TEXT("Copper"),   0xE9942F),
+		PaintPanelMakeColor(TEXT("Sunburst"), 0xF5D637),
+		PaintPanelMakeColor(TEXT("Sage"),     0x719978),
+		PaintPanelMakeColor(TEXT("Cobalt"),   0x266BB9),
+		PaintPanelMakeColor(TEXT("Violet"),   0x8551AC),
+		PaintPanelMakeColor(TEXT("Custom"),   0xFFFFFF, true),
+	};
+}
+
 void UPaintPanelUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
-	if (Colors.Num() == 0)
-	{
-		Colors = {
-			PaintPanelMakeColor(TEXT("Arctic"),   0xFCFCFC),
-			PaintPanelMakeColor(TEXT("Silver"),   0xA8A9AC),
-			PaintPanelMakeColor(TEXT("Graphite"), 0x4F5053),
-			PaintPanelMakeColor(TEXT("Obsidian"), 0x18191C),
-			PaintPanelMakeColor(TEXT("Ruby"),     0xA21D32),
-			PaintPanelMakeColor(TEXT("Copper"),   0xE9942F),
-			PaintPanelMakeColor(TEXT("Sunburst"), 0xF5D637),
-			PaintPanelMakeColor(TEXT("Sage"),     0x719978),
-			PaintPanelMakeColor(TEXT("Cobalt"),   0x266BB9),
-			PaintPanelMakeColor(TEXT("Violet"),   0x8551AC),
-			PaintPanelMakeColor(TEXT("Custom"),   0xFFFFFF, true),
-		};
-	}
 	EquippedColorIndex = FMath::Clamp(EquippedColorIndex, 0, FMath::Max(0, Colors.Num() - 1));
 	PreviewColorIndex = EquippedColorIndex;
 	PreviewFinish = EquippedFinish;
@@ -55,8 +58,8 @@ void UPaintPanelUserWidget::NativeOnInitialized()
 	{
 		B->OnClicked().AddWeakLambda(this, [this, B]() { SelectFinish(B->GetFinish()); });
 	}
-	if (IsValid(ResetButtonBase)) ResetButtonBase->OnClicked().AddUObject(this, &ThisClass::ResetToEquipped);
-	if (IsValid(EquipButtonBase)) EquipButtonBase->OnClicked().AddUObject(this, &ThisClass::EquipPreview);
+	if (IsValid(ResetButtonBase)) { ResetButtonBase->OnClicked().AddUObject(this, &ThisClass::ResetToEquipped); }
+	if (IsValid(EquipButtonBase)) { EquipButtonBase->OnClicked().AddUObject(this, &ThisClass::EquipPreview); }
 }
 
 TArray<UFinishButtonBase*> UPaintPanelUserWidget::GetFinishButtons() const
@@ -64,27 +67,27 @@ TArray<UFinishButtonBase*> UPaintPanelUserWidget::GetFinishButtons() const
 	TArray<UFinishButtonBase*> Out;
 	for (UFinishButtonBase* B : { FinishSolid.Get(), FinishMetallic.Get(), FinishMatte.Get(), FinishPearl.Get() })
 	{
-		if (IsValid(B)) Out.Add(B);
+		if (IsValid(B)) { Out.Add(B); }
 	}
 	return Out;
 }
 
 void UPaintPanelUserWidget::BuildSwatches()
 {
-	if (!IsValid(HorizontalBoxColors)) return;
+	if (!IsValid(HorizontalBoxColors)) { return; }
 	HorizontalBoxColors->ClearChildren();
 	Swatches.Reset();
 
-	if (!IsValid(SwatchClass.Get())) return;
+	if (!IsValid(SwatchClass.Get())) { return; }
 
 	for (int32 i = 0; i < Colors.Num(); ++i)
 	{
 		UColorSwatchButtonBase* S = CreateWidget<UColorSwatchButtonBase>(this, SwatchClass);
-		if (!IsValid(S)) continue;
+		if (!IsValid(S)) { continue; }
 		S->SetPaintColor(Colors[i], i);
 		if (UHorizontalBoxSlot* HSlot = HorizontalBoxColors->AddChildToHorizontalBox(S))
 		{
-			HSlot->SetPadding(FMargin(i == 0 ? 0.f : 3.f, 0.f, 3.f, 0.f));
+			HSlot->SetPadding(FMargin(i == 0 ? 0.f : SwatchPadding, 0.f, SwatchPadding, 0.f));
 		}
 		if (!IsDesignTime())
 		{
@@ -93,7 +96,7 @@ void UPaintPanelUserWidget::BuildSwatches()
 				// 1st click previews the color; 2nd click (or any click on Custom) = E.
 				const bool bWasSelected = (PreviewColorIndex == i);
 				SelectColor(i);
-				if (bWasSelected || Colors[i].bIsCustom) ConfirmSelected();
+				if (bWasSelected || Colors[i].bIsCustom) { ConfirmSelected(); }
 			});
 		}
 		Swatches.Add(S);
@@ -102,14 +105,14 @@ void UPaintPanelUserWidget::BuildSwatches()
 
 void UPaintPanelUserWidget::Browse(int32 Direction)
 {
-	if (Colors.Num() == 0) return;
+	if (Colors.Num() == 0) { return; }
 	SelectColor(FMath::Clamp(PreviewColorIndex + Direction, 0, Colors.Num() - 1));
-	if (UWidget* W = GetSelectedSwatch()) W->SetFocus();
+	if (UWidget* W = GetSelectedSwatch()) { W->SetFocus(); }
 }
 
 void UPaintPanelUserWidget::SelectColor(int32 InIndex)
 {
-	if (!Colors.IsValidIndex(InIndex)) return;
+	if (!Colors.IsValidIndex(InIndex)) { return; }
 	PreviewColorIndex = InIndex;
 	RefreshAndPreview();
 }
@@ -122,9 +125,9 @@ void UPaintPanelUserWidget::SelectFinish(EPaintFinish InFinish)
 
 void UPaintPanelUserWidget::ConfirmSelected()
 {
-	if (!Colors.IsValidIndex(PreviewColorIndex)) return;
-	if (Colors[PreviewColorIndex].bIsCustom) OnCustomColorRequested.Broadcast();
-	else EquipPreview();
+	if (!Colors.IsValidIndex(PreviewColorIndex)) { return; }
+	if (Colors[PreviewColorIndex].bIsCustom) { OnCustomColorRequested.Broadcast(); }
+	else { EquipPreview(); }
 }
 
 void UPaintPanelUserWidget::SetCustomColor(const FLinearColor& InColor)
@@ -159,7 +162,7 @@ void UPaintPanelUserWidget::RefreshAndPreview()
 
 FLinearColor UPaintPanelUserWidget::GetPreviewColor() const
 {
-	if (!Colors.IsValidIndex(PreviewColorIndex)) return FLinearColor::White;
+	if (!Colors.IsValidIndex(PreviewColorIndex)) { return FLinearColor::White; }
 	return Colors[PreviewColorIndex].bIsCustom ? PreviewCustomColor : Colors[PreviewColorIndex].Color;
 }
 
@@ -171,21 +174,21 @@ UWidget* UPaintPanelUserWidget::GetSelectedSwatch() const
 FText UPaintPanelUserWidget::GetPaintName(int32 InColorIndex, EPaintFinish InFinish) const
 {
 	const FText ColorName = Colors.IsValidIndex(InColorIndex) ? Colors[InColorIndex].Name : FText::GetEmpty();
-	return FText::Format(LOCTEXT("PaintName", "{0} {1}"), ColorName, PaintFinish::GetDisplayName(InFinish));
+	return FText::Format(PaintNameFormat, ColorName, PaintFinish::GetDisplayName(InFinish));
 }
 
 void UPaintPanelUserWidget::Refresh()
 {
-	for (UFinishButtonBase* B : GetFinishButtons()) B->SetFinishSelected(B->GetFinish() == PreviewFinish);
+	for (UFinishButtonBase* B : GetFinishButtons()) { B->SetFinishSelected(B->GetFinish() == PreviewFinish); }
 	for (int32 i = 0; i < Swatches.Num(); ++i)
 	{
-		if (IsValid(Swatches[i])) Swatches[i]->SetSwatchSelected(i == PreviewColorIndex);
+		if (IsValid(Swatches[i])) { Swatches[i]->SetSwatchSelected(i == PreviewColorIndex); }
 	}
 
-	if (IsValid(TextPaintName)) TextPaintName->SetText(GetPaintName(PreviewColorIndex, PreviewFinish));
+	if (IsValid(TextPaintName)) { TextPaintName->SetText(GetPaintName(PreviewColorIndex, PreviewFinish)); }
 	if (IsValid(TextCurrentFinish))
 	{
-		TextCurrentFinish->SetText(FText::Format(LOCTEXT("CurrentFinish", "Current finish · {0}"), GetPaintName(EquippedColorIndex, EquippedFinish)));
+		TextCurrentFinish->SetText(FText::Format(CurrentFinishFormat, GetPaintName(EquippedColorIndex, EquippedFinish)));
 	}
 
 	const bool bCustom = Colors.IsValidIndex(PreviewColorIndex) && Colors[PreviewColorIndex].bIsCustom;
@@ -193,13 +196,13 @@ void UPaintPanelUserWidget::Refresh()
 		&& (!bCustom || PreviewCustomColor.Equals(EquippedCustomColor));
 	if (IsValid(EquipButtonBase))
 	{
-		EquipButtonBase->SetLabel(bIsEquipped ? LOCTEXT("Equipped", "Paint equipped") : LOCTEXT("Equip", "Equip paint"));
+		EquipButtonBase->SetLabel(bIsEquipped ? EquippedText : EquipText);
 		EquipButtonBase->SetIconVisible(bIsEquipped); // check mark
 		EquipButtonBase->SetIsEnabled(!bIsEquipped);
 	}
 	if (IsValid(ResetButtonBase))
 	{
-		ResetButtonBase->SetLabel(LOCTEXT("Reset", "Reset"));
+		ResetButtonBase->SetLabel(ResetText);
 		ResetButtonBase->SetIsEnabled(!bIsEquipped);
 	}
 }

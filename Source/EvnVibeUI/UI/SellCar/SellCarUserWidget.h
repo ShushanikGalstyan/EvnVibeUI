@@ -88,4 +88,11 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextInfo;
 	/** Toast animation, restarted on every sale. */
 	UPROPERTY(Transient, meta = (BindWidgetAnimOptional)) TObjectPtr<UWidgetAnimation> PlayVehicleSoldAnim;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText SelectHintText = NSLOCTEXT("SellCar", "KeyReview", "Review sale");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText BackHintText = NSLOCTEXT("SellCar", "KeyBack", "Back");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText BrowseHintText = NSLOCTEXT("SellCar", "KeyBrowse", "Browse cars");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText SelectedHeaderFormat = NSLOCTEXT("SellCar", "Selected", "{0} / SELECTED VEHICLE");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText SoldInfoFormat = NSLOCTEXT("SellCar", "SoldInfo", "{0} removed. +{1} received. Autosaved.");
 };

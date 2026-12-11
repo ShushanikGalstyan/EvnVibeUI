@@ -52,8 +52,6 @@ protected:
 	/** A / D: Dir = -1 / +1 */
 	void HandleBrowse(int32 Dir);
 
-	static constexpr int32 PaintTabIndex  = 0;
-	static constexpr int32 VinylsTabIndex = 1;
 
 	// --- Input (rows in DT_CommonInputActions)
 	UPROPERTY(EditAnywhere, Category = "Input") FDataTableRowHandle SelectAction;
@@ -79,4 +77,14 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> KeyHintBack;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> KeyHintBrowse;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCustomColorPopupUserWidget> CustomColorPopup;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText TitleText = NSLOCTEXT("Customize", "Title", "CUSTOMIZE");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText SelectHintText = NSLOCTEXT("Customize", "KeySelect", "Choose a color");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText BackHintText = NSLOCTEXT("Customize", "KeyBack", "Back");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText BrowseHintText = NSLOCTEXT("Customize", "KeyBrowse", "Browse colors");
+
+	// --- Indices in WidgetSwitcherTabs
+	UPROPERTY(EditAnywhere, Category = "Tabs", meta = (ClampMin = "0")) int32 PaintTabIndex = 0;
+	UPROPERTY(EditAnywhere, Category = "Tabs", meta = (ClampMin = "0")) int32 VinylsTabIndex = 1;
 };

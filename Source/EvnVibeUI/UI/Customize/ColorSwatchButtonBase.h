@@ -18,11 +18,11 @@ class EVNVIBEUI_API UColorSwatchButtonBase : public UCommonButtonBase
 public:
 	UColorSwatchButtonBase(const FObjectInitializer& ObjectInitializer);
 
-	void SetPaintColor(const FPaintColor& InColor, int32 InIndex);
-	const FPaintColor& GetPaintColor() const { return PaintColor; }
-	int32 GetIndex() const { return Index; }
+	UFUNCTION(BlueprintCallable) void SetPaintColor(const FPaintColor& InColor, int32 InIndex);
+	UFUNCTION(BlueprintPure) const FPaintColor& GetPaintColor() const { return PaintColor; }
+	UFUNCTION(BlueprintPure) int32 GetIndex() const { return Index; }
 	/** Selected look without broadcasting a click. */
-	void SetSwatchSelected(bool bInSelected);
+	UFUNCTION(BlueprintCallable) void SetSwatchSelected(bool bInSelected);
 
 protected:
 	virtual void NativePreConstruct() override;
@@ -41,4 +41,8 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageCheck;
 	/** "Graphite" */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextName;
+
+	// --- Indices in WidgetSwitcherSwatch
+	UPROPERTY(EditAnywhere, Category = "Swatch", meta = (ClampMin = "0")) int32 ColorSwatchIndex = 0;
+	UPROPERTY(EditAnywhere, Category = "Swatch", meta = (ClampMin = "0")) int32 CustomSwatchIndex = 1;
 };

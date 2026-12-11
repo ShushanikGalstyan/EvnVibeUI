@@ -19,17 +19,19 @@ class EVNVIBEUI_API UCurrentBuildUserWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	void SetVM(UCarBuildVM* InVM);
-	ULicensePlateUserWidget* GetLicensePlate() const { return LicensePlateUserWidget; }
-	UEditPlateNumberUserWidget* GetEditPlateNumber() const { return EditPlateNumber; }
+	UFUNCTION(BlueprintCallable) void SetVM(UCarBuildVM* InVM);
+	UFUNCTION(BlueprintPure) ULicensePlateUserWidget* GetLicensePlate() const { return LicensePlateUserWidget; }
+	UFUNCTION(BlueprintPure) UEditPlateNumberUserWidget* GetEditPlateNumber() const { return EditPlateNumber; }
+	/** Plate in the editor ("68 SF 569"); empty without the editor. */
+	UFUNCTION(BlueprintPure) FString GetEditedPlate() const;
 
 	/** Forwards the [P] input row to the license plate hint. */
-	void SetPlateEditAction(const FDataTableRowHandle& InAction);
+	UFUNCTION(BlueprintCallable) void SetPlateEditAction(const FDataTableRowHandle& InAction);
 
 	/** Switcher -> edit page (index 1), filled from the VM plate. */
-	void BeginPlateEdit();
+	UFUNCTION(BlueprintCallable) void BeginPlateEdit();
 	/** bSave writes the edited plate to the VM; switcher -> index 0. */
-	void EndPlateEdit(bool bSave);
+	UFUNCTION(BlueprintCallable) void EndPlateEdit(bool bSave);
 
 protected:
 	virtual void NativeDestruct() override;
@@ -53,4 +55,8 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageBackground;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageRatingBackground;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageDivider;
+
+	// --- Indices in WidgetSwitcherPlate
+	UPROPERTY(EditAnywhere, Category = "Plate", meta = (ClampMin = "0")) int32 LicensePlateIndex = 0;
+	UPROPERTY(EditAnywhere, Category = "Plate", meta = (ClampMin = "0")) int32 EditPlateIndex = 1;
 };

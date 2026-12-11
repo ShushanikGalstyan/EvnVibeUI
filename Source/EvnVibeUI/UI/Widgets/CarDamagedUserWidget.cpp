@@ -4,14 +4,14 @@
 
 void UCarDamagedUserWidget::ClearItems()
 {
-	if (IsValid(VerticalBoxItems)) VerticalBoxItems->ClearChildren();
+	if (IsValid(VerticalBoxItems)) { VerticalBoxItems->ClearChildren(); }
 	UpdateVisibility();
 }
 
 void UCarDamagedUserWidget::AddItem(const FText& InCarName, int32 InPercent)
 {
-	if (!IsValid(VerticalBoxItems)) return;
-	if (!IsValid(ItemClass.Get())) return;
+	if (!IsValid(VerticalBoxItems)) { return; }
+	if (!IsValid(ItemClass.Get())) { return; }
 
 	UCarDamagedItemUserWidget* Item = CreateWidget<UCarDamagedItemUserWidget>(this, ItemClass);
 	if (IsValid(Item))

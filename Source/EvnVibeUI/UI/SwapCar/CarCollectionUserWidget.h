@@ -34,28 +34,28 @@ public:
 
 	/** nullptr if CarsData is not set / index out of range. */
 	const FCarInfo* GetCarAt(int32 CarIndex) const;
-	int32 GetCarCount() const;
-	int32 GetSelectedIndex() const { return SelectedIndex; }
+	UFUNCTION(BlueprintPure) int32 GetCarCount() const;
+	UFUNCTION(BlueprintPure) int32 GetSelectedIndex() const { return SelectedIndex; }
 	const FCarInfo* GetSelectedCar() const { return GetCarAt(SelectedIndex); }
-	UCarCardButtonBase* GetSelectedCard() const;
+	UFUNCTION(BlueprintPure) UCarCardButtonBase* GetSelectedCard() const;
 
 	/** Card top line mode (rating / sell price). Rebuilds the cards if it changed. */
-	void SetCardTopText(ECarCardTopText InTopText);
+	UFUNCTION(BlueprintCallable) void SetCardTopText(ECarCardTopText InTopText);
 
 	/** Rebuilds the cards for InFilter and selects the first one. */
-	void SetFilter(ESwapCarFilter InFilter);
-	void SelectCar(int32 CarIndex);
+	UFUNCTION(BlueprintCallable) void SetFilter(ESwapCarFilter InFilter);
+	UFUNCTION(BlueprintCallable) void SelectCar(int32 CarIndex);
 	/** Removes a car from this collection (runtime copy only, DA_Cars is never modified) and rebuilds the cards. */
-	void RemoveCar(int32 CarIndex);
+	UFUNCTION(BlueprintCallable) void RemoveCar(int32 CarIndex);
 
 	/** -1 / +1: previous / next visible card (wraps around). */
-	void Browse(int32 Direction);
+	UFUNCTION(BlueprintCallable) void Browse(int32 Direction);
 
 	/** Fills "[E]" / "[ESC]" in the footer from input action rows. */
-	void SetKeyActions(const FDataTableRowHandle& InSelectAction, const FDataTableRowHandle& InBackAction);
+	UFUNCTION(BlueprintCallable) void SetKeyActions(const FDataTableRowHandle& InSelectAction, const FDataTableRowHandle& InBackAction);
 
 	/** Texts next to the footer keys, set by the owner screen ("Equip selected car" / "Review sale", "Back", "Browse cars"). */
-	void SetKeyTexts(const FText& InSelectText, const FText& InBackText, const FText& InBrowseText);
+	UFUNCTION(BlueprintCallable) void SetKeyTexts(const FText& InSelectText, const FText& InBackText, const FText& InBrowseText);
 
 protected:
 	virtual void NativePreConstruct() override;
@@ -99,4 +99,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> EquipKey;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> BackKey;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> BrowseKey;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CountFormat = NSLOCTEXT("CarCollection", "Count", "{0} CARS");
 };

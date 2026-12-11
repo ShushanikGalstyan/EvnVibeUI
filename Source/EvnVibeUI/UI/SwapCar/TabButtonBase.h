@@ -16,7 +16,7 @@ class EVNVIBEUI_API UTabButtonBase : public UCommonButtonBase
 public:
 	UTabButtonBase(const FObjectInitializer& ObjectInitializer);
 
-	ESwapCarFilter GetFilter() const { return Filter; }
+	UFUNCTION(BlueprintPure) ESwapCarFilter GetFilter() const { return Filter; }
 	UFUNCTION(BlueprintCallable) void SetTabActive(bool bInActive);
 
 protected:

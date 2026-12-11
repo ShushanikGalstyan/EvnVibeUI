@@ -7,13 +7,13 @@
 
 void UKeepLastVehiclePopupUserWidget::SetUsableVehicleCount(int32 InCount)
 {
-	if (IsValid(TextUsableCount)) TextUsableCount->SetText(FText::AsNumber(InCount));
+	if (IsValid(TextUsableCount)) { TextUsableCount->SetText(FText::AsNumber(InCount)); }
 }
 
 void UKeepLastVehiclePopupUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
-	if (IsValid(TextSellingStatus)) TextSellingStatus->SetText(SellingStatus);
+	if (IsValid(TextSellingStatus)) { TextSellingStatus->SetText(SellingStatus); }
 }
 
 void UKeepLastVehiclePopupUserWidget::NativeOnInitialized()
@@ -21,7 +21,7 @@ void UKeepLastVehiclePopupUserWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	bIsBackHandler = true; // ESC closes the popup
 
-	if (IsValid(CancelButtonBase)) CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::Cancel);
+	if (IsValid(CancelButtonBase)) { CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::Cancel); }
 	if (IsValid(ConfirmButtonBase))
 	{
 		ConfirmButtonBase->ClearPrice();
@@ -54,7 +54,7 @@ UWidget* UKeepLastVehiclePopupUserWidget::NativeGetDesiredFocusTarget() const
 
 void UKeepLastVehiclePopupUserWidget::Cancel()
 {
-	if (!IsActivated()) return;
+	if (!IsActivated()) { return; }
 	UIPrint(TEXT("Keep last vehicle popup: back"), FColor::Orange);
 	DeactivateWidget();
 	OnClosed.Broadcast();

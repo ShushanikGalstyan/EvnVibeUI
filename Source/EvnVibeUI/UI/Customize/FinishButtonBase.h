@@ -17,9 +17,9 @@ class EVNVIBEUI_API UFinishButtonBase : public UCommonButtonBase
 public:
 	UFinishButtonBase(const FObjectInitializer& ObjectInitializer);
 
-	EPaintFinish GetFinish() const { return Finish; }
+	UFUNCTION(BlueprintPure) EPaintFinish GetFinish() const { return Finish; }
 	/** Selected look without broadcasting a click. */
-	void SetFinishSelected(bool bInSelected);
+	UFUNCTION(BlueprintCallable) void SetFinishSelected(bool bInSelected);
 
 protected:
 	virtual void NativePreConstruct() override;

@@ -16,14 +16,14 @@ class EVNVIBEUI_API UEditPlateNumberUserWidget : public UUserWidget
 
 public:
 	/** "68 SF 569" -> characters; selection goes to the first one. */
-	void SetPlate(const FString& InPlate);
+	UFUNCTION(BlueprintCallable) void SetPlate(const FString& InPlate);
 	/** Characters -> "68 SF 569". */
-	FString GetPlate() const;
-	void SetCountryCode(const FText& InCode);
+	UFUNCTION(BlueprintPure) FString GetPlate() const;
+	UFUNCTION(BlueprintCallable) void SetCountryCode(const FText& InCode);
 	/** ← / → */
-	void MoveSelection(int32 Dir);
+	UFUNCTION(BlueprintCallable) void MoveSelection(int32 Dir);
 	/** ↑ (+1) / ↓ (-1) */
-	void ChangeSelected(int32 Dir);
+	UFUNCTION(BlueprintCallable) void ChangeSelected(int32 Dir);
 
 protected:
 	virtual void NativeOnInitialized() override;
@@ -42,4 +42,8 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextCountryCode;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageFlag;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImagePlateBackground;
+
+	// --- Format
+	/** A space is written before these characters: "68 SF 569". */
+	UPROPERTY(EditAnywhere, Category = "Plate") TArray<int32> GroupStarts = { 2, 4 };
 };

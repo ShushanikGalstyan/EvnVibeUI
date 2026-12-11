@@ -21,11 +21,11 @@ class EVNVIBEUI_API UCustomColorPopupUserWidget : public UCommonActivatableWidge
 
 public:
 	/** Start color. Call before ActivateWidget(). */
-	void SetColor(const FLinearColor& InColor);
-	FLinearColor GetColor() const;
+	UFUNCTION(BlueprintCallable) void SetColor(const FLinearColor& InColor);
+	UFUNCTION(BlueprintPure) FLinearColor GetColor() const;
 
-	void Confirm();
-	void Cancel();
+	UFUNCTION(BlueprintCallable) void Confirm();
+	UFUNCTION(BlueprintCallable) void Cancel();
 
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnColorPicked, const FLinearColor&);
 	FOnColorPicked OnColorPicked;
@@ -67,8 +67,6 @@ protected:
 	float BuiltHue = -1.f;
 	FVector2D LastSVSize = FVector2D::ZeroVector;
 
-	static constexpr int32 SVTextureSize = 64;
-	static constexpr int32 HueTextureWidth = 256;
 
 	UPROPERTY(Transient) TObjectPtr<UTexture2D> SVTexture;
 	UPROPERTY(Transient) TObjectPtr<UTexture2D> HueTexture;
@@ -84,4 +82,15 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UDialogButtonBase> CancelButtonBase;
 	/** "Preview color [E]" */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UDialogButtonBase> ConfirmButtonBase;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText CancelText = NSLOCTEXT("CustomColorPopup", "Cancel", "Cancel");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText ConfirmText = NSLOCTEXT("CustomColorPopup", "Preview", "Preview color");
+
+	// --- Gradient look
+	UPROPERTY(EditAnywhere, Category = "Gradient", meta = (ClampMin = "2")) int32 SVTextureSize = 64;
+	UPROPERTY(EditAnywhere, Category = "Gradient", meta = (ClampMin = "2")) int32 HueTextureWidth = 256;
+	UPROPERTY(EditAnywhere, Category = "Gradient") float SquareCornerRadius = 6.f;
+	UPROPERTY(EditAnywhere, Category = "Gradient") float HueBarCornerRadius = 4.f;
+	UPROPERTY(EditAnywhere, Category = "Gradient") float HueBarThickness = 26.f;
 };

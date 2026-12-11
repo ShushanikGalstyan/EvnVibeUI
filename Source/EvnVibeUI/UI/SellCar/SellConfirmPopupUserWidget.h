@@ -2,12 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "CommonActivatableWidget.h"
+#include "UI/SwapCar/CarInfo.h"
 #include "SellConfirmPopupUserWidget.generated.h"
 
 class UTextBlock;
 class UCancelButtonBase;
 class UConfirmButtonBase;
-struct FCarInfo;
 
 /**
  * "SELL BMW 3 SERIES (E46)?" confirmation popup (inside WBP_SellCar).
@@ -21,11 +21,11 @@ class EVNVIBEUI_API USellConfirmPopupUserWidget : public UCommonActivatableWidge
 
 public:
 	/** Fills title, description, sale price, money after sale and the confirm button price. Call before ActivateWidget(). */
-	void Setup(const FCarInfo& InCar, int64 InCurrentMoney, const FText& InActiveCarName);
+	UFUNCTION(BlueprintCallable) void Setup(const FCarInfo& InCar, int64 InCurrentMoney, const FText& InActiveCarName);
 
 	/** Same as pressing the buttons (used when the owner screen receives E / ESC). */
-	void Confirm();
-	void Cancel();
+	UFUNCTION(BlueprintCallable) void Confirm();
+	UFUNCTION(BlueprintCallable) void Cancel();
 
 	DECLARE_MULTICAST_DELEGATE(FOnPopupEvent);
 	FOnPopupEvent OnSellConfirmed;
@@ -52,4 +52,8 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCancelButtonBase> CancelButtonBase;
 	/** "Sell · +$42,000 [E]" (price from SetPrice) */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UConfirmButtonBase> ConfirmButtonBase;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText TitleFormat = NSLOCTEXT("SellConfirm", "Title", "SELL {0}?");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText DescriptionFormat = NSLOCTEXT("SellConfirm", "Desc", "The {0} and its saved customization will leave your collection. Your active {1} remains available.");
 };

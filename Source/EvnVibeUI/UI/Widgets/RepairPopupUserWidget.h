@@ -31,8 +31,8 @@ public:
 	FOnRepairPopupEvent OnClosed;
 
 	/** Same as pressing the Confirm / Cancel button (used when the owner screen receives E / ESC). */
-	void Confirm() { HandleConfirmClicked(); }
-	void Cancel()  { HandleCancelClicked(); }
+	UFUNCTION(BlueprintCallable) void Confirm() { HandleConfirmClicked(); }
+	UFUNCTION(BlueprintCallable) void Cancel()  { HandleCancelClicked(); }
 
 protected:
 	/** Deactivate + OnClosed. */
@@ -66,4 +66,12 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageHeaderBackground;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageBodyBackground;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageFooterBackground;
+
+	// --- Texts
+	UPROPERTY(EditAnywhere, Category = "Texts") FText TitleFormat = NSLOCTEXT("RepairPopup", "Title", "REPAIR {0}?");
+	UPROPERTY(EditAnywhere, Category = "Texts") FText HPChangeFormat = NSLOCTEXT("RepairPopup", "HPChange", "{0} \u2192 100%");
+
+	// --- Indices in WidgetSwitcherContent
+	UPROPERTY(EditAnywhere, Category = "Content", meta = (ClampMin = "0")) int32 ContentIndexDetails = 0;
+	UPROPERTY(EditAnywhere, Category = "Content", meta = (ClampMin = "0")) int32 ContentIndexRepaired = 1;
 };

@@ -20,15 +20,15 @@ void UColorSwatchButtonBase::SetPaintColor(const FPaintColor& InColor, int32 InI
 {
 	PaintColor = InColor;
 	Index = InIndex;
-	if (IsValid(TextName)) TextName->SetText(PaintColor.Name);
-	if (IsValid(WidgetSwitcherSwatch)) WidgetSwitcherSwatch->SetActiveWidgetIndex(PaintColor.bIsCustom ? 1 : 0);
-	if (IsValid(ImageSwatch) && !PaintColor.bIsCustom) ImageSwatch->SetColorAndOpacity(PaintColor.Color);
+	if (IsValid(TextName)) { TextName->SetText(PaintColor.Name); }
+	if (IsValid(WidgetSwitcherSwatch)) { WidgetSwitcherSwatch->SetActiveWidgetIndex(PaintColor.bIsCustom ? CustomSwatchIndex : ColorSwatchIndex); }
+	if (IsValid(ImageSwatch) && !PaintColor.bIsCustom) { ImageSwatch->SetColorAndOpacity(PaintColor.Color); }
 	UpdateVisuals();
 }
 
 void UColorSwatchButtonBase::SetSwatchSelected(bool bInSelected)
 {
-	if (GetSelected() != bInSelected) SetSelectedInternal(bInSelected, false, false);
+	if (GetSelected() != bInSelected) { SetSelectedInternal(bInSelected, false, false); }
 	UpdateVisuals();
 }
 
@@ -47,6 +47,6 @@ void UColorSwatchButtonBase::NativeOnDeselected(bool bBroadcast)
 void UColorSwatchButtonBase::UpdateVisuals()
 {
 	const ESlateVisibility Vis = GetSelected() ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden;
-	if (IsValid(ImageSelectedBorder)) ImageSelectedBorder->SetVisibility(Vis);
-	if (IsValid(ImageCheck))          ImageCheck->SetVisibility(Vis);
+	if (IsValid(ImageSelectedBorder)) { ImageSelectedBorder->SetVisibility(Vis); }
+	if (IsValid(ImageCheck))          { ImageCheck->SetVisibility(Vis); }
 }

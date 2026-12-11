@@ -18,9 +18,9 @@ class EVNVIBEUI_API ULicensePlateUserWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	void SetVM(UCarBuildVM* InVM);
+	UFUNCTION(BlueprintCallable) void SetVM(UCarBuildVM* InVM);
 	UFUNCTION(BlueprintCallable) void BeginEdit();
-	void SetEditAction(const FDataTableRowHandle& InAction);
+	UFUNCTION(BlueprintCallable) void SetEditAction(const FDataTableRowHandle& InAction);
 
 protected:
 	virtual void NativeOnInitialized() override;
