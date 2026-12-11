@@ -32,8 +32,8 @@ protected:
 	virtual void NativeOnActivated() override;
 	virtual UWidget* NativeGetDesiredFocusTarget() const override;
 
-	/** Garage / Swap Car are found by class inside the switcher (any instance name). */
-	void ResolveScreens();
+	/** SetVMs from the Garage, then ShowScreen(Index). */
+	template <typename TScreen> void ShowWithGarageVMs(TScreen* Screen, int32 Index);
 	void ShowScreen(int32 Index);
 
 	static constexpr int32 GarageIndex  = 0;
@@ -43,10 +43,10 @@ protected:
 
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UWidgetSwitcher> WidgetSwitcherScreens;
 
-	UPROPERTY(Transient) TObjectPtr<UGarageUserWidget> Garage;
-	UPROPERTY(Transient) TObjectPtr<USwapCarUserWidget> SwapCar;
-	UPROPERTY(Transient) TObjectPtr<USellCarUserWidget> SellCar;
-	UPROPERTY(Transient) TObjectPtr<UCustomizeUserWidget> Customize;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UGarageUserWidget> Garage;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<USwapCarUserWidget> SwapCar;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<USellCarUserWidget> SellCar;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCustomizeUserWidget> Customize;
 
 	/** Screen widget for a switcher index (nullptr if missing). */
 	UCommonActivatableWidget* GetScreen(int32 Index) const;

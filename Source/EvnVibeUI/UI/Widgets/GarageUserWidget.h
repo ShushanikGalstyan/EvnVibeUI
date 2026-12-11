@@ -23,6 +23,7 @@ class URepairPopupUserWidget;
 class UKeepLastVehiclePopupUserWidget;
 class UCarDataAsset;
 class UGlobalHeaderUserWidget;
+class UShortcutButtonBase;
 
 UCLASS(Abstract)
 class EVNVIBEUI_API UGarageUserWidget : public UCommonActivatableWidget
@@ -30,7 +31,6 @@ class EVNVIBEUI_API UGarageUserWidget : public UCommonActivatableWidget
 	GENERATED_BODY()
 
 public:
-	UGarageUserWidget(const FObjectInitializer& ObjectInitializer);
 
 	UFUNCTION(BlueprintPure) UGarageVM* GetGarageVM() const { return GarageVM; }
 	UFUNCTION(BlueprintPure) UCarBuildVM* GetCarBuildVM() const { return CarBuildVM; }
@@ -73,6 +73,29 @@ protected:
 	void HandleSelectAction();
 	void HandleBackAction();
 	void HandleEditPlateAction();
+	// NativeOnInitialized steps
+	void CreateVMs();
+	void BindVMsToViews();
+	/** Click -> handler; hover / focus -> current button for E. */
+	void SetupMenuButtons();
+	void BindInputActions();
+	/** Plate footer keys: each button is clicked by its own input row. */
+	void SetupPlateKeys();
+	/** Button -> its click handler (E on the focused button calls the same one). */
+	TMap<TWeakObjectPtr<UCommonButtonBase>, void (UGarageUserWidget::*)()> ButtonHandlers;
+	/** Ride / Swap Car / Customize / Sell Car. */
+	TArray<UMenuButtonBase*> GetMenuButtons() const;
+	/** Pays and fills the service to 100% if affordable; shows DoneStatus. */
+	void TryBuyService(UServiceVM* Service, const FText& DoneStatus);
+
+	// --- Edit plate mode (P): title "EDIT PLATE" + plate shortcuts in the footer instead of Select / Exit
+	void EnterPlateEdit();
+	void ExitPlateEdit(bool bSave);
+	void SetFooterMode(bool bInPlateEdit);
+	bool bEditingPlate = false;
+	FText TitleBeforePlateEdit;
+	/** Visibility of the other footer widgets before plate editing (restored on exit). */
+	TMap<TWeakObjectPtr<UWidget>, ESlateVisibility> FooterVisibilityBeforePlateEdit;
 	void HandleButtonFocused(UCommonButtonBase* Button);
 
 	UPROPERTY(EditAnywhere, Category = "Input") FDataTableRowHandle SelectAction;
@@ -88,9 +111,9 @@ protected:
 	UPROPERTY(Transient) TObjectPtr<UServiceVM> CarWashVM;
 
 	/** Title + MONEY / REPUTATION / FOLLOWERS (WBP_GlobalHeader). */
-	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UGlobalHeaderUserWidget> GlobalHeaderUserWidget;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UGlobalHeaderUserWidget> GlobalHeader;
 
-	// Old inline header (kept optional until it is replaced by GlobalHeaderUserWidget in WBP_Garage).
+	// Old inline header (kept optional until it is replaced by GlobalHeader in WBP_Garage).
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextTitle;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> TextDrivePersonalize;
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UTextBlock> TextMaintenance;
@@ -109,6 +132,14 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCurrentBuildUserWidget> CurrentBuildUserWidget;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> SelectKey;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> ExitKey;
+	/** Edit plate footer (collapsed outside plate editing): "← → Select character", "↑ ↓ Change", "× Save", "○ Cancel".
+	    NavLeftKey / NavUpKey: icon only; SelectCharacterKey (→) / ChangeKey (↓) carry the text. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UShortcutButtonBase> NavLeftKey;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UShortcutButtonBase> SelectCharacterKey;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UShortcutButtonBase> NavUpKey;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UShortcutButtonBase> ChangeKey;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UShortcutButtonBase> SavePlateButtonBase;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UShortcutButtonBase> CancelPlateButtonBase;
 
 	/** Repair confirmation popup (opened by the Repair button). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<URepairPopupUserWidget> RepairPopup;
@@ -116,7 +147,7 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<USizeBox> SizeBoxRepairIssue;
 
 	/** "KEEP YOUR LAST VEHICLE" popup (found by class, any instance name). Shown instead of Sell Car with <= 1 usable car. */
-	UPROPERTY(Transient) TObjectPtr<UKeepLastVehiclePopupUserWidget> KeepLastVehiclePopup;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeepLastVehiclePopupUserWidget> KeepLastVehiclePopup;
 	/** DA_Cars: used to count usable vehicles before opening Sell Car. */
 	UPROPERTY(EditAnywhere, Category = "Garage") TObjectPtr<UCarDataAsset> CarsData;
 	int32 GetUsableVehicleCount() const;

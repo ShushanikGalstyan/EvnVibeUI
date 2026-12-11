@@ -7,13 +7,15 @@
 #include "UI/Widgets/ServiceButtonBase.h"
 #include "UI/Widgets/StatUserWidget.h"
 #include "UI/Widgets/LicensePlateUserWidget.h"
+#include "UI/Widgets/EditPlateNumberUserWidget.h"
 #include "UI/Widgets/KeyHintUserWidget.h"
 #include "UI/Widgets/CurrentBuildUserWidget.h"
 #include "UI/Widgets/RepairPopupUserWidget.h"
 #include "UI/Widgets/KeepLastVehiclePopupUserWidget.h"
 #include "UI/SwapCar/CarDataAsset.h"
 #include "UI/Widgets/GlobalHeaderUserWidget.h"
-#include "Blueprint/WidgetTree.h"
+#include "UI/Widgets/ShortcutButtonBase.h"
+#include "Components/PanelWidget.h"
 #include "Components/TextBlock.h"
 #include "Components/SizeBox.h"
 #include "Animation/WidgetAnimation.h"
@@ -34,16 +36,6 @@ static FString ToTitleCase(const FString& In)
 	return Out;
 }
 
-UGarageUserWidget::UGarageUserWidget(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer)
-{
-	// Default CommonUI input actions (DT_CommonInputActions: Select=E, Back=Escape, EditPlate=P)
-	UDataTable* Table = LoadObject<UDataTable>(nullptr, TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions"), nullptr, LOAD_NoWarn | LOAD_Quiet);
-	SelectAction.DataTable    = Table; SelectAction.RowName    = TEXT("Select");
-	BackAction.DataTable      = Table; BackAction.RowName      = TEXT("Back");
-	EditPlateAction.DataTable = Table; EditPlateAction.RowName = TEXT("EditPlate");
-}
-
 void UGarageUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
@@ -53,40 +45,57 @@ void UGarageUserWidget::NativePreConstruct()
 void UGarageUserWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
+	CreateVMs();
+	BindVMsToViews();
+	SetupMenuButtons();
+	CurrentButton = RideButtonBase;
+	BindInputActions(); // E = select focused button, ESC = ride / exit, P = edit plate
+	SetupPlateKeys();
+	SetFooterMode(false);
+	MenuSelectedHandle = UMenuButtonBase::OnAnyMenuButtonSelected.AddUObject(this, &ThisClass::HandleMenuButtonSelected);
+}
 
-	// --- Model -> VMs (reference data)
+void UGarageUserWidget::CreateVMs()
+{
+	// Model -> VMs (reference data)
 	GarageVM = NewObject<UGarageVM>(this);
-	GarageVM->SetMoney(490272);
-	GarageVM->SetReputation(1.47f);
-	GarageVM->SetFollowers(50);
+	if (IsValid(GarageVM))
+	{
+		GarageVM->SetMoney(490272);
+		GarageVM->SetReputation(1.47f);
+		GarageVM->SetFollowers(50);
+	}
 
 	RepairVM = NewObject<UServiceVM>(this);
-	RepairVM->SetPrice(1800);
-	RepairVM->SetPercent(0.92f);
+	if (IsValid(RepairVM))
+	{
+		RepairVM->SetPrice(1800);
+		RepairVM->SetPercent(0.92f);
+	}
 
 	CarWashVM = NewObject<UServiceVM>(this);
-	CarWashVM->SetPrice(250);
-	CarWashVM->SetPercent(0.64f);
+	if (IsValid(CarWashVM))
+	{
+		CarWashVM->SetPrice(250);
+		CarWashVM->SetPercent(0.64f);
+	}
 
 	CarBuildVM = NewObject<UCarBuildVM>(this);
-	CarBuildVM->SetBuildIndex(LOCTEXT("BuildIdx", "01 / YOUR CURRENT BUILD"));
-	CarBuildVM->SetCarName(LOCTEXT("CarName", "LADA PRIORA"));
-	CarBuildVM->SetCarClass(LOCTEXT("CarClass", "STARTER / CLASS D"));
-	CarBuildVM->SetCountry(LOCTEXT("Country", "RUS"));
-	CarBuildVM->SetRating(LOCTEXT("Rating", "D 100"));
-	CarBuildVM->SetPlateNumber(LOCTEXT("Plate", "68 SF 569"));
-	CarBuildVM->SetPlateCountryCode(LOCTEXT("PlateCC", "AM"));
-
-	// --- VMs -> Views
-	// Header may have any instance name in WBP_Garage -> find it by class if the name did not bind.
-	if (!IsValid(GlobalHeaderUserWidget) && WidgetTree)
+	if (IsValid(CarBuildVM))
 	{
-		WidgetTree->ForEachWidget([this](UWidget* W)
-		{
-			if (!IsValid(GlobalHeaderUserWidget)) GlobalHeaderUserWidget = Cast<UGlobalHeaderUserWidget>(W);
-		});
+		CarBuildVM->SetBuildIndex(LOCTEXT("BuildIdx", "01 / YOUR CURRENT BUILD"));
+		CarBuildVM->SetCarName(LOCTEXT("CarName", "LADA PRIORA"));
+		CarBuildVM->SetCarClass(LOCTEXT("CarClass", "STARTER / CLASS D"));
+		CarBuildVM->SetCountry(LOCTEXT("Country", "RUS"));
+		CarBuildVM->SetRating(LOCTEXT("Rating", "D 100"));
+		CarBuildVM->SetPlateNumber(LOCTEXT("Plate", "68 SF 569"));
+		CarBuildVM->SetPlateCountryCode(LOCTEXT("PlateCC", "AM"));
 	}
-	if (IsValid(GlobalHeaderUserWidget))   GlobalHeaderUserWidget->SetVM(GarageVM);
+}
+
+void UGarageUserWidget::BindVMsToViews()
+{
+	if (IsValid(GlobalHeader))   GlobalHeader->SetVM(GarageVM);
 	if (IsValid(MoneyStatUserWidget))      MoneyStatUserWidget->SetVM(GarageVM);
 	if (IsValid(ReputationStatUserWidget)) ReputationStatUserWidget->SetVM(GarageVM);
 	if (IsValid(FollowersStatUserWidget))  FollowersStatUserWidget->SetVM(GarageVM);
@@ -100,58 +109,69 @@ void UGarageUserWidget::NativeOnInitialized()
 		RepairPopup->OnRepaired.AddWeakLambda(this, [this]() { ShowStatusInfo(LOCTEXT("RepairComplete", "Repair complete")); });
 		RepairPopup->OnClosed.AddWeakLambda(this, [this]() { if (IsValid(RepairButtonBase)) RepairButtonBase->SetFocus(); });
 	}
-	if (WidgetTree)
-	{
-		WidgetTree->ForEachWidget([this](UWidget* W)
-		{
-			if (!KeepLastVehiclePopup) KeepLastVehiclePopup = Cast<UKeepLastVehiclePopupUserWidget>(W);
-		});
-	}
 	if (IsValid(KeepLastVehiclePopup))
 	{
 		KeepLastVehiclePopup->SetVisibility(ESlateVisibility::Collapsed); // hidden until Sell Car is blocked
 		KeepLastVehiclePopup->OnClosed.AddWeakLambda(this, [this]() { if (IsValid(SellCarButtonBase)) SellCarButtonBase->SetFocus(); });
 	}
-	if (!CarsData)
-	{
-		CarsData = LoadObject<UCarDataAsset>(nullptr, TEXT("/Game/UI/DataAssets/DA_Cars.DA_Cars"));
-	}
+}
 
-	// --- Input
-	if (IsValid(RideButtonBase))      RideButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleRideClicked);
-	if (IsValid(SwapCarButtonBase))   SwapCarButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleSwapCarClicked);
-	if (IsValid(CustomizeButtonBase)) CustomizeButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCustomizeClicked);
-	if (IsValid(SellCarButtonBase))   SellCarButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleSellCarClicked);
-	if (IsValid(RepairButtonBase))    RepairButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleRepairClicked);
-	if (IsValid(CarWashButtonBase))    CarWashButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCarWashClicked);
-
-	// --- Common input: E = select focused button, ESC = ride / exit, P = edit plate
-	static const TCHAR* DefaultTablePath = TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions");
-	for (FDataTableRowHandle* H : { &SelectAction, &BackAction, &EditPlateAction })
+void UGarageUserWidget::SetupMenuButtons()
+{
+	// Click -> handler; hover / focus -> current button for E.
+	auto SetupButton = [this](UCommonButtonBase* B, void (ThisClass::*OnClick)())
 	{
-		if (!H->DataTable) H->DataTable = LoadObject<UDataTable>(nullptr, DefaultTablePath);
-	}
-	for (UCommonButtonBase* B : TArray<UCommonButtonBase*>{ RideButtonBase, SwapCarButtonBase, CustomizeButtonBase, SellCarButtonBase, RepairButtonBase, CarWashButtonBase })
-	{
-		if (!IsValid(B)) continue;
+		if (!IsValid(B)) return;
+		B->OnClicked().AddUObject(this, OnClick);
+		ButtonHandlers.Add(B, OnClick);
 		B->OnHovered().AddWeakLambda(this, [this, B] { HandleButtonFocused(B); });
 		B->OnFocusReceived().AddWeakLambda(this, [this, B] { HandleButtonFocused(B); });
-	}
-	CurrentButton = RideButtonBase;
+	};
+	SetupButton(RideButtonBase,      &ThisClass::HandleRideClicked);
+	SetupButton(SwapCarButtonBase,   &ThisClass::HandleSwapCarClicked);
+	SetupButton(CustomizeButtonBase, &ThisClass::HandleCustomizeClicked);
+	SetupButton(SellCarButtonBase,   &ThisClass::HandleSellCarClicked);
+	SetupButton(RepairButtonBase,    &ThisClass::HandleRepairClicked);
+	SetupButton(CarWashButtonBase,   &ThisClass::HandleCarWashClicked);
+}
 
-	if (!SelectAction.IsNull())
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(SelectAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction))));
-	if (!BackAction.IsNull())
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BackAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBackAction))));
-	if (!EditPlateAction.IsNull())
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(EditPlateAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleEditPlateAction))));
+void UGarageUserWidget::BindInputActions()
+{
+	auto Bind = [this](const FDataTableRowHandle& Action, void (ThisClass::*Handler)())
+	{
+		if (!Action.IsNull()) ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(Action, false, FSimpleDelegate::CreateUObject(this, Handler))));
+	};
+	Bind(SelectAction,    &ThisClass::HandleSelectAction);
+	Bind(BackAction,      &ThisClass::HandleBackAction);
+	Bind(EditPlateAction, &ThisClass::HandleEditPlateAction);
 
 	if (IsValid(SelectKey)) SelectKey->SetInputAction(SelectAction);
 	if (IsValid(ExitKey))   ExitKey->SetInputAction(BackAction);
-	if (IsValid(CurrentBuildUserWidget) && IsValid(CurrentBuildUserWidget->GetLicensePlate()))
-		CurrentBuildUserWidget->GetLicensePlate()->SetEditAction(EditPlateAction);
+	if (IsValid(CurrentBuildUserWidget)) CurrentBuildUserWidget->SetPlateEditAction(EditPlateAction);
+}
 
-	MenuSelectedHandle = UMenuButtonBase::OnAnyMenuButtonSelected.AddUObject(this, &ThisClass::HandleMenuButtonSelected);
+void UGarageUserWidget::SetupPlateKeys()
+{
+	// Plate footer keys: each button is clicked by its own input row.
+	auto BindPlateKey = [this](UShortcutButtonBase* Key, TFunction<void()> OnClick)
+	{
+		if (IsValid(Key)) Key->OnClicked().AddWeakLambda(this, MoveTemp(OnClick));
+	};
+	auto EditPlate = [this](bool bMove, int32 Dir)
+	{
+		return [this, bMove, Dir]()
+		{
+			if (!bEditingPlate || !IsValid(CurrentBuildUserWidget)) return;
+			UEditPlateNumberUserWidget* Edit = CurrentBuildUserWidget->GetEditPlateNumber();
+			if (IsValid(Edit)) bMove ? Edit->MoveSelection(Dir) : Edit->ChangeSelected(Dir);
+		};
+	};
+	BindPlateKey(NavLeftKey,            EditPlate(true, -1));
+	BindPlateKey(SelectCharacterKey,    EditPlate(true, +1));
+	BindPlateKey(NavUpKey,              EditPlate(false, +1));
+	BindPlateKey(ChangeKey,             EditPlate(false, -1));
+	BindPlateKey(SavePlateButtonBase,   [this]() { ExitPlateEdit(true); });
+	BindPlateKey(CancelPlateButtonBase, [this]() { ExitPlateEdit(false); });
 }
 
 void UGarageUserWidget::NativeOnActivated()
@@ -173,16 +193,21 @@ void UGarageUserWidget::NativeDestruct()
 
 UMenuButtonBase* UGarageUserWidget::GetSelectedMenuButton() const
 {
-	for (UMenuButtonBase* B : { RideButtonBase.Get(), SwapCarButtonBase.Get(), CustomizeButtonBase.Get(), SellCarButtonBase.Get() })
+	for (UMenuButtonBase* B : GetMenuButtons())
 	{
 		if (IsValid(B) && B->GetSelected()) return B;
 	}
 	return nullptr;
 }
 
+TArray<UMenuButtonBase*> UGarageUserWidget::GetMenuButtons() const
+{
+	return { RideButtonBase, SwapCarButtonBase, CustomizeButtonBase, SellCarButtonBase };
+}
+
 void UGarageUserWidget::HandleMenuButtonSelected(UMenuButtonBase* Button)
 {
-	if (!IsValid(Button) || (Button != RideButtonBase && Button != SwapCarButtonBase && Button != CustomizeButtonBase && Button != SellCarButtonBase))
+	if (!IsValid(Button) || !GetMenuButtons().Contains(Button))
 	{
 		return; // not one of this screen's buttons
 	}
@@ -207,13 +232,7 @@ void UGarageUserWidget::HandleSelectAction()
 	// Popup open -> E is the popup's Confirm, not the Garage's.
 	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) { RepairPopup->Confirm(); return; }
 	UIPrint(FString::Printf(TEXT("Input: Select [E] -> %s"), CurrentButton.IsValid() ? *CurrentButton->GetName() : TEXT("none")), FColor::Green);
-	UCommonButtonBase* B = CurrentButton.Get();
-	if      (B == RideButtonBase)      HandleRideClicked();
-	else if (B == SwapCarButtonBase)   HandleSwapCarClicked();
-	else if (B == CustomizeButtonBase) HandleCustomizeClicked();
-	else if (B == SellCarButtonBase)   HandleSellCarClicked();
-	else if (B == RepairButtonBase)    HandleRepairClicked();
-	else if (B == CarWashButtonBase)   HandleCarWashClicked();
+	if (void (ThisClass::* const* Handler)() = ButtonHandlers.Find(CurrentButton)) (this->**Handler)();
 }
 
 void UGarageUserWidget::HandleBackAction()
@@ -221,6 +240,7 @@ void UGarageUserWidget::HandleBackAction()
 	// Popup open -> ESC is the popup's Cancel, not Exit Garage.
 	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) { RepairPopup->Cancel(); return; }
 	if (IsValid(KeepLastVehiclePopup) && KeepLastVehiclePopup->IsActivated()) { KeepLastVehiclePopup->Cancel(); return; }
+	if (bEditingPlate) { ExitPlateEdit(false); return; }
 	UMenuButtonBase* Sel = GetSelectedMenuButton();
 	UIPrint(FString::Printf(TEXT("Input: Back [ESC] -> %s / Exit Garage"), IsValid(Sel) ? *ToTitleCase(Sel->GetLabel().ToString()) : TEXT("?")), FColor::Orange);
 	OnMenuAction(TEXT("ExitGarage"));
@@ -230,8 +250,56 @@ void UGarageUserWidget::HandleEditPlateAction()
 {
 	if (IsAnyPopupOpen()) return; // no plate editing behind a popup
 	UIPrint(TEXT("Input: EditPlate [P] -> edit license plate"), FColor::Yellow);
-	if (IsValid(CurrentBuildUserWidget) && IsValid(CurrentBuildUserWidget->GetLicensePlate()))
-		CurrentBuildUserWidget->GetLicensePlate()->BeginEdit();
+	EnterPlateEdit();
+}
+
+void UGarageUserWidget::EnterPlateEdit()
+{
+	if (bEditingPlate) return;
+	bEditingPlate = true;
+	if (IsValid(GlobalHeader))
+	{
+		TitleBeforePlateEdit = GlobalHeader->GetTitle();
+		GlobalHeader->SetTitle(LOCTEXT("EditPlateTitle", "EDIT PLATE"));
+	}
+	if (IsValid(CurrentBuildUserWidget)) CurrentBuildUserWidget->BeginPlateEdit();
+	SetFooterMode(true);
+}
+
+void UGarageUserWidget::ExitPlateEdit(bool bSave)
+{
+	if (!bEditingPlate) return;
+	bEditingPlate = false;
+	UIPrint(bSave ? TEXT("Edit plate: save") : TEXT("Edit plate: cancel"), bSave ? FColor::Green : FColor::Orange);
+	if (IsValid(CurrentBuildUserWidget)) CurrentBuildUserWidget->EndPlateEdit(bSave);
+	if (IsValid(GlobalHeader)) GlobalHeader->SetTitle(LOCTEXT("GarageTitle", "GARAGE"));
+	SetFooterMode(false);
+	if (IsValid(RideButtonBase)) RideButtonBase->SetFocus();
+}
+
+void UGarageUserWidget::SetFooterMode(bool bInPlateEdit)
+{
+	// Plate keys: visible only while editing (P).
+	for (UWidget* W : TArray<UWidget*>{ NavLeftKey, SelectCharacterKey, NavUpKey, ChangeKey, SavePlateButtonBase, CancelPlateButtonBase })
+	{
+		if (IsValid(W)) W->SetVisibility(bInPlateEdit ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	}
+
+	// Normal footer hints (Select / Exit): hidden while editing, restored after.
+	for (UWidget* W : TArray<UWidget*>{ SelectKey, ExitKey })
+	{
+		if (!IsValid(W)) continue;
+		if (bInPlateEdit)
+		{
+			FooterVisibilityBeforePlateEdit.Add(W, W->GetVisibility());
+			W->SetVisibility(ESlateVisibility::Collapsed);
+		}
+		else if (const ESlateVisibility* Old = FooterVisibilityBeforePlateEdit.Find(W))
+		{
+			W->SetVisibility(*Old);
+		}
+	}
+	if (!bInPlateEdit) FooterVisibilityBeforePlateEdit.Reset();
 }
 
 UWidget* UGarageUserWidget::NativeGetDesiredFocusTarget() const
@@ -318,11 +386,9 @@ void UGarageUserWidget::HandleRepairClicked()
 	{
 		RepairPopup->ActivateWidget(); // popup handles the payment
 	}
-	else if (IsValid(GarageVM) && IsValid(RepairVM) && GarageVM->GetMoney() >= RepairVM->GetPrice() && RepairVM->GetPercent() < 1.f)
+	else
 	{
-		GarageVM->SetMoney(GarageVM->GetMoney() - RepairVM->GetPrice());
-		RepairVM->SetPercent(1.f);
-		ShowStatusInfo(LOCTEXT("RepairComplete", "Repair complete"));
+		TryBuyService(RepairVM, LOCTEXT("RepairComplete", "Repair complete"));
 	}
 	OnMenuAction(TEXT("Repair"));
 }
@@ -330,13 +396,17 @@ void UGarageUserWidget::HandleRepairClicked()
 void UGarageUserWidget::HandleCarWashClicked()
 {
 	UIPrint(TEXT("Button: CarWash"));
-	if (IsValid(GarageVM) && IsValid(CarWashVM) && GarageVM->GetMoney() >= CarWashVM->GetPrice() && CarWashVM->GetPercent() < 1.f)
-	{
-		GarageVM->SetMoney(GarageVM->GetMoney() - CarWashVM->GetPrice());
-		CarWashVM->SetPercent(1.f);
-		ShowStatusInfo(LOCTEXT("CarWashComplete", "Car wash complete"));
-	}
+	TryBuyService(CarWashVM, LOCTEXT("CarWashComplete", "Car wash complete"));
 	OnMenuAction(TEXT("CarWash"));
+}
+
+void UGarageUserWidget::TryBuyService(UServiceVM* Service, const FText& DoneStatus)
+{
+	if (!IsValid(GarageVM) || !IsValid(Service)) return;
+	if (GarageVM->GetMoney() < Service->GetPrice() || Service->GetPercent() >= 1.f) return;
+	GarageVM->SetMoney(GarageVM->GetMoney() - Service->GetPrice());
+	Service->SetPercent(1.f);
+	ShowStatusInfo(DoneStatus);
 }
 
 void UGarageUserWidget::ShowStatusInfo(const FText& InStatus)

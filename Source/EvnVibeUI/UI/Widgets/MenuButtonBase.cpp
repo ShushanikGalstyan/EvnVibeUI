@@ -15,7 +15,7 @@ UMenuButtonBase::UMenuButtonBase(const FObjectInitializer& ObjectInitializer)
 
 FText UMenuButtonBase::GetLabel() const
 {
-	return TextLabel ? TextLabel->GetText() : FText::GetEmpty();
+	return IsValid(TextLabel) ? TextLabel->GetText() : FText::GetEmpty();
 }
 
 void UMenuButtonBase::NativeOnInitialized()
@@ -40,10 +40,7 @@ void UMenuButtonBase::NativeDestruct()
 void UMenuButtonBase::NativeOnClicked()
 {
 	Super::NativeOnClicked();
-	if (!GetSelected())
-	{
-		SelectExclusive();
-	}
+	SelectExclusive();
 }
 
 void UMenuButtonBase::SelectExclusive()

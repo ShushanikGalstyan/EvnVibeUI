@@ -12,7 +12,6 @@
 #include "UI/Common/EvnFormat.h"
 #include "Components/TextBlock.h"
 #include "Animation/WidgetAnimation.h"
-#include "Blueprint/WidgetTree.h"
 #include "CommonUITypes.h"
 #include "Input/CommonUIInputTypes.h"
 
@@ -20,8 +19,6 @@
 
 namespace
 {
-	const TCHAR* SellCarInputTablePath = TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions");
-
 	bool SellCarHasRow(const FDataTableRowHandle& H)
 	{
 		return !H.IsNull() && H.GetRow<FCommonInputActionDataBase>(TEXT("SellCar")) != nullptr;
@@ -37,29 +34,14 @@ void USellCarUserWidget::SetVMs(UGarageVM* InGarageVM, UCarBuildVM* InCarBuildVM
 
 void USellCarUserWidget::ResolveCollection()
 {
-	if ((!IsValid(CarCollection) || !IsValid(SellConfirm) || !IsValid(KeepLastVehicle)) && WidgetTree)
-	{
-		WidgetTree->ForEachWidget([this](UWidget* W)
-		{
-			if (!CarCollection) CarCollection = Cast<UCarCollectionUserWidget>(W);
-			if (!SellConfirm)     SellConfirm     = Cast<USellConfirmPopupUserWidget>(W);
-			if (!KeepLastVehicle) KeepLastVehicle = Cast<UKeepLastVehiclePopupUserWidget>(W);
-		});
-	}
 	if (IsValid(KeepLastVehicle) && !KeepLastVehicle->OnClosed.IsBoundToObject(this))
 	{
-		KeepLastVehicle->OnClosed.AddWeakLambda(this, [this]()
-		{
-			if (IsValid(CarCollection)) if (UWidget* Card = CarCollection->GetSelectedCard()) Card->SetFocus();
-		});
+		KeepLastVehicle->OnClosed.AddUObject(this, &ThisClass::FocusSelectedCard);
 	}
 	if (IsValid(SellConfirm) && !SellConfirm->OnSellConfirmed.IsBoundToObject(this))
 	{
 		SellConfirm->OnSellConfirmed.AddUObject(this, &ThisClass::SellSelected);
-		SellConfirm->OnClosed.AddWeakLambda(this, [this]()
-		{
-			if (IsValid(CarCollection)) if (UWidget* Card = CarCollection->GetSelectedCard()) Card->SetFocus();
-		});
+		SellConfirm->OnClosed.AddUObject(this, &ThisClass::FocusSelectedCard);
 	}
 	if (IsValid(CarCollection) && !CarCollection->OnCarSelected.IsBoundToObject(this))
 	{
@@ -92,25 +74,15 @@ void USellCarUserWidget::NativeOnInitialized()
 	bIsBackHandler = true;
 	ResolveCollection();
 
-	UDataTable* Table = LoadObject<UDataTable>(nullptr, SellCarInputTablePath);
-	auto Fill = [Table](FDataTableRowHandle& H, const TCHAR* Row)
+	auto Bind = [this](const FDataTableRowHandle& Action, const FSimpleDelegate& Delegate)
 	{
-		if (!H.DataTable) H.DataTable = Table;
-		if (H.RowName.IsNone()) H.RowName = Row;
+		if (SellCarHasRow(Action)) ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(Action, false, Delegate)));
 	};
-	Fill(SelectAction, TEXT("Select"));
-	Fill(BackAction, TEXT("Back"));
-	Fill(BrowseLeftAction, TEXT("BrowseLeft"));
-	Fill(BrowseRightAction, TEXT("BrowseRight"));
-
-	if (SellCarHasRow(SelectAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(SelectAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction))));
-	if (SellCarHasRow(BackAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BackAction, false, FSimpleDelegate::CreateWeakLambda(this, [this]() { NativeOnHandleBackAction(); }))));
-	if (SellCarHasRow(BrowseLeftAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BrowseLeftAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowseLeftAction))));
-	if (SellCarHasRow(BrowseRightAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BrowseRightAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowseRightAction))));
+	Bind(SelectAction,      FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction));
+	// ESC: explicit binding (bIsBackHandler alone needs CommonUI's default back action in project settings).
+	Bind(BackAction,        FSimpleDelegate::CreateWeakLambda(this, [this]() { NativeOnHandleBackAction(); }));
+	Bind(BrowseLeftAction,  FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowse, -1));
+	Bind(BrowseRightAction, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowse, +1));
 
 	if (IsValid(CarCollection)) CarCollection->SetKeyActions(SelectAction, BackAction);
 	ApplyKeyTexts(); // after SetKeyActions, so the input row names do not override them
@@ -148,16 +120,9 @@ UWidget* USellCarUserWidget::NativeGetDesiredFocusTarget() const
 	return IsValid(CarCollection) ? CarCollection->GetSelectedCard() : nullptr;
 }
 
-void USellCarUserWidget::HandleBrowseLeftAction()
+void USellCarUserWidget::HandleBrowse(int32 Dir)
 {
-	if (IsPopupOpen()) return;
-	if (IsValid(CarCollection)) CarCollection->Browse(-1);
-}
-
-void USellCarUserWidget::HandleBrowseRightAction()
-{
-	if (IsPopupOpen()) return;
-	if (IsValid(CarCollection)) CarCollection->Browse(+1);
+	if (!IsPopupOpen() && IsValid(CarCollection)) CarCollection->Browse(Dir);
 }
 
 void USellCarUserWidget::HandleCarSelected(int32 CarIndex)
@@ -169,6 +134,11 @@ void USellCarUserWidget::HandleCarSelected(int32 CarIndex)
 		CarInfo->SetCarWithHeader(*Car, FText::Format(LOCTEXT("Selected", "{0} / SELECTED VEHICLE"),
 			FText::FromString(FString::Printf(TEXT("%02d"), CarIndex + 1))));
 	}
+}
+
+void USellCarUserWidget::FocusSelectedCard()
+{
+	if (UWidget* Card = NativeGetDesiredFocusTarget()) Card->SetFocus();
 }
 
 bool USellCarUserWidget::IsPopupOpen() const
@@ -239,7 +209,7 @@ void USellCarUserWidget::SellSelected()
 		TextInfo->SetText(FText::Format(LOCTEXT("SoldInfo", "{0} removed. +{1} received. Autosaved."),
 			Sold.CarName, FText::FromString(EvnFormat::Money(Sold.SellPrice))));
 	}
-	if (PlayVehicleSoldAnim)
+	if (IsValid(PlayVehicleSoldAnim))
 	{
 		StopAnimation(PlayVehicleSoldAnim);
 		PlayAnimation(PlayVehicleSoldAnim, 0.f); // always from the start

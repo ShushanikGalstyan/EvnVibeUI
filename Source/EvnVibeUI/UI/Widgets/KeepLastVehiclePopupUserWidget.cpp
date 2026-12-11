@@ -21,14 +21,7 @@ void UKeepLastVehiclePopupUserWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	bIsBackHandler = true; // ESC closes the popup
 
-	if (IsValid(CancelButtonBase))
-	{
-		FDataTableRowHandle Back;
-		Back.DataTable = LoadObject<UDataTable>(nullptr, TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions"));
-		Back.RowName = TEXT("Back");
-		CancelButtonBase->SetInputAction(Back);
-		CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::Cancel);
-	}
+	if (IsValid(CancelButtonBase)) CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::Cancel);
 	if (IsValid(ConfirmButtonBase))
 	{
 		ConfirmButtonBase->ClearPrice();

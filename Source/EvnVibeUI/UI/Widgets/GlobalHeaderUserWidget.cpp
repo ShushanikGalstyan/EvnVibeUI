@@ -5,7 +5,7 @@
 void UGlobalHeaderUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
-	if (IsValid(TextTitle) && !Title.IsEmpty()) TextTitle->SetText(Title);
+	if (!Title.IsEmpty()) SetTitle(Title);
 }
 
 void UGlobalHeaderUserWidget::SetVM(UGarageVM* InVM)

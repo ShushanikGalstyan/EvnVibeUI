@@ -11,13 +11,10 @@ void UCarDamagedUserWidget::ClearItems()
 void UCarDamagedUserWidget::AddItem(const FText& InCarName, int32 InPercent)
 {
 	if (!IsValid(VerticalBoxItems)) return;
-	if (!ItemClass)
-	{
-		ItemClass = LoadClass<UCarDamagedItemUserWidget>(nullptr, TEXT("/Game/UI/SwapCar/WBP_CarDamageItem.WBP_CarDamageItem_C"));
-	}
-	if (!ItemClass) return;
+	if (!IsValid(ItemClass.Get())) return;
 
-	if (UCarDamagedItemUserWidget* Item = CreateWidget<UCarDamagedItemUserWidget>(this, ItemClass))
+	UCarDamagedItemUserWidget* Item = CreateWidget<UCarDamagedItemUserWidget>(this, ItemClass);
+	if (IsValid(Item))
 	{
 		Item->SetCar(InCarName, InPercent);
 		VerticalBoxItems->AddChildToVerticalBox(Item);

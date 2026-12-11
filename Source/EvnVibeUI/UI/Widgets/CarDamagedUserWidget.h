@@ -23,7 +23,7 @@ public:
 	UFUNCTION(BlueprintPure) int32 GetItemCount() const;
 
 protected:
-	/** Item WBP; falls back to /Game/UI/SwapCar/WBP_CarDamageItem. */
+	/** Item WBP (set in the BP). */
 	UPROPERTY(EditAnywhere, Category = "Car Damaged") TSubclassOf<UCarDamagedItemUserWidget> ItemClass;
 
 	UPROPERTY(meta = (BindWidget)) TObjectPtr<UVerticalBox> VerticalBoxItems;

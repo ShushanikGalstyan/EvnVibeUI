@@ -53,13 +53,15 @@ protected:
 	/** E / second click: opens the sell confirmation popup for the selected car. */
 	void ReviewSale();
 	void SellSelected();
+	/** Popup closed -> focus back on the selected card. */
+	void FocusSelectedCard();
 	bool IsPopupOpen() const;
 	/** Cars in the collection that can be driven. */
 	int32 GetUsableVehicleCount() const;
 	void HandleSelectAction();
 
-	void HandleBrowseLeftAction();
-	void HandleBrowseRightAction();
+	/** A / D: Dir = -1 / +1 */
+	void HandleBrowse(int32 Dir);
 
 	// --- Input (rows in DT_CommonInputActions)
 	UPROPERTY(EditAnywhere, Category = "Input") FDataTableRowHandle SelectAction;

@@ -1,5 +1,8 @@
 #include "DialogButtonBase.h"
 #include "Components/TextBlock.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
+#include "Components/OverlaySlot.h"
 #include "CommonUITypes.h"
 #include "CommonInputTypeEnum.h"
 
@@ -58,4 +61,20 @@ void UDialogButtonBase::SetIconVisible(bool bInVisible)
 {
 	bIconVisible = bInVisible;
 	if (IsValid(ImageIcon)) ImageIcon->SetVisibility(bIconVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+}
+
+void UDialogButtonBase::CenterContent()
+{
+	if (IsValid(TextKey))
+	{
+		UHorizontalBoxSlot* KeySlot = Cast<UHorizontalBoxSlot>(TextKey->Slot);
+		if (IsValid(KeySlot)) KeySlot->SetPadding(FMargin(10.f, 0.f, 0.f, 0.f));
+	}
+	if (IsValid(HorizontalBoxContent))
+	{
+		UOverlaySlot* ContentSlot = Cast<UOverlaySlot>(HorizontalBoxContent->Slot);
+		if (!IsValid(ContentSlot)) return;
+		ContentSlot->SetPadding(FMargin(0.f));
+		ContentSlot->SetHorizontalAlignment(HAlign_Center);
+	}
 }

@@ -54,8 +54,8 @@ protected:
 	void WriteEquippedToVM();
 
 	void HandleSelectAction() { EquipSelected(); }
-	void HandleBrowseLeftAction();
-	void HandleBrowseRightAction();
+	/** A / D: Dir = -1 / +1 */
+	void HandleBrowse(int32 Dir);
 
 	/** Index in DA_Cars of the equipped car. */
 	UPROPERTY(EditAnywhere, Category = "Swap Car") int32 EquippedIndex = 0;
@@ -77,7 +77,7 @@ protected:
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UCarInfoUserWidget> CarInfo;
 	/** Tabs + cards + footer (WBP_CarCollection). Found by class, not by name:
 	    a name bind would also accept a plain panel called "CarCollection" and crash. */
-	UPROPERTY(Transient) TObjectPtr<UCarCollectionUserWidget> CarCollection;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCarCollectionUserWidget> CarCollection;
 	/** Damaged owned cars list (WBP_CarDamage). Found by class, not by name. */
-	UPROPERTY(Transient) TObjectPtr<UCarDamagedUserWidget> CarDamage;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UCarDamagedUserWidget> CarDamage;
 };

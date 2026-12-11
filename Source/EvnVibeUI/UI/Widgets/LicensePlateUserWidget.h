@@ -33,7 +33,8 @@ protected:
 
 	UPROPERTY(Transient) TObjectPtr<UCarBuildVM> VM;
 
-	UPROPERTY(meta = (BindWidgetOptional))         TObjectPtr<UEditableText> EditableTextPlate;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextPlate;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UEditableText> EditableTextPlate;
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextCountryCode;
 	/** "[P]  Edit" hint (KeyHint filled from the EditPlate input action). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeyHintUserWidget> EditKey;

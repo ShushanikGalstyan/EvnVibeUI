@@ -7,6 +7,7 @@
 
 class UImage;
 class UTextBlock;
+class UHorizontalBox;
 
 /** Base for popup buttons: label set in the Designer, key hint from InputAction. */
 UCLASS(Abstract)
@@ -15,6 +16,8 @@ class EVNVIBEUI_API UDialogButtonBase : public UCommonButtonBase
 	GENERATED_BODY()
 
 public:
+	/** Narrow buttons: "label [key]" centered instead of the wide side paddings. */
+	void CenterContent();
 	UFUNCTION(BlueprintCallable) void SetInputAction(const FDataTableRowHandle& InAction);
 	/** Overrides LabelText. */
 	UFUNCTION(BlueprintCallable) void SetLabel(const FText& InText);
@@ -39,6 +42,8 @@ protected:
 
 	UPROPERTY(meta = (BindWidget))         TObjectPtr<UTextBlock> TextLabel;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextKey;
+	/** "label [key]" row inside the button. */
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UHorizontalBox> HorizontalBoxContent;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageBackground;
 	/** Icon after the label (check mark). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UWidget> ImageIcon;

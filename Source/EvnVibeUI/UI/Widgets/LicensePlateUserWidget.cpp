@@ -29,6 +29,7 @@ void ULicensePlateUserWidget::NativeDestruct()
 void ULicensePlateUserWidget::Refresh()
 {
 	if (!IsValid(VM)) return;
+	if (IsValid(TextPlate)) TextPlate->SetText(VM->GetPlateNumber());
 	if (IsValid(EditableTextPlate) && !EditableTextPlate->HasKeyboardFocus())
 		EditableTextPlate->SetText(VM->GetPlateNumber());
 	if (IsValid(TextCountryCode)) TextCountryCode->SetText(VM->GetPlateCountryCode());

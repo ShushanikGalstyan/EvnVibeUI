@@ -52,11 +52,13 @@ protected:
 	void EquipPreview();
 	void ResetToEquipped();
 	void Refresh();
+	/** Refresh + OnPaintPreview. */
+	void RefreshAndPreview();
 	FText GetPaintName(int32 InColorIndex, EPaintFinish InFinish) const;
 
 	/** Swatches, left to right. Empty -> default palette (Arctic ... Custom). */
 	UPROPERTY(EditAnywhere, Category = "Paint") TArray<FPaintColor> Colors;
-	/** Swatch WBP; falls back to /Game/UI/Customize/WBP_ColorSwatch. */
+	/** Swatch WBP (set in the BP). */
 	UPROPERTY(EditAnywhere, Category = "Paint") TSubclassOf<UColorSwatchButtonBase> SwatchClass;
 
 	UPROPERTY(EditAnywhere, Category = "Paint") int32 EquippedColorIndex = 2; // Graphite

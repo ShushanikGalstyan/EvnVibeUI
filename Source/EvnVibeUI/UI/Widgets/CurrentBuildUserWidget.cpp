@@ -2,7 +2,9 @@
 #include "UI/VMs/CarBuildVM.h"
 #include "UI/Common/EvnMVVM.h"
 #include "UI/Widgets/LicensePlateUserWidget.h"
+#include "UI/Widgets/EditPlateNumberUserWidget.h"
 #include "Components/TextBlock.h"
+#include "Components/WidgetSwitcher.h"
 
 void UCurrentBuildUserWidget::SetVM(UCarBuildVM* InVM)
 {
@@ -26,4 +28,26 @@ void UCurrentBuildUserWidget::Refresh()
 	if (IsValid(TextCarClass))   TextCarClass->SetText(VM->GetCarClass());
 	if (IsValid(TextCountry))    TextCountry->SetText(VM->GetCountry());
 	if (IsValid(TextRating))     TextRating->SetText(VM->GetRating());
+}
+
+void UCurrentBuildUserWidget::BeginPlateEdit()
+{
+	if (IsValid(EditPlateNumber) && IsValid(VM))
+	{
+		EditPlateNumber->SetPlate(VM->GetPlateNumber().ToString());
+		EditPlateNumber->SetCountryCode(VM->GetPlateCountryCode());
+	}
+	if (IsValid(WidgetSwitcherPlate)) WidgetSwitcherPlate->SetActiveWidgetIndex(1);
+}
+
+void UCurrentBuildUserWidget::EndPlateEdit(bool bSave)
+{
+	if (bSave && IsValid(EditPlateNumber) && IsValid(VM))
+		VM->SetPlateNumber(FText::FromString(EditPlateNumber->GetPlate()));
+	if (IsValid(WidgetSwitcherPlate)) WidgetSwitcherPlate->SetActiveWidgetIndex(0);
+}
+
+void UCurrentBuildUserWidget::SetPlateEditAction(const FDataTableRowHandle& InAction)
+{
+	if (IsValid(LicensePlateUserWidget)) LicensePlateUserWidget->SetEditAction(InAction);
 }

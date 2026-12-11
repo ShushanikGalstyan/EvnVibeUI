@@ -98,47 +98,16 @@ void UCarCollectionUserWidget::SetFilter(ESwapCarFilter InFilter)
 void UCarCollectionUserWidget::RebuildCards()
 {
 	FillOwnedCars();
-	VisibleIndices.Reset();
-	for (int32 i = 0; i < GetCarCount(); ++i)
-	{
-		if (Filter == ESwapCarFilter::All || GetCarAt(i)->bIsClassic) VisibleIndices.Add(i);
-	}
-
+	UpdateVisibleIndices();
 	UpdateCountText(); // "N CARS" = cars of the current tab
-
-	// CardClass not set on the instance / class defaults -> default card WBP.
-	if (!CardClass)
-	{
-		CardClass = LoadClass<UCarCardButtonBase>(nullptr, TEXT("/Game/UI/SwapCar/WBP_CarCard.WBP_CarCard_C"));
-	}
 
 	Cards.Reset();
 	if (IsValid(PanelCards))
 	{
 		PanelCards->ClearChildren();
-		if (CardClass)
+		if (IsValid(CardClass.Get()))
 		{
-			for (const int32 CarIndex : VisibleIndices)
-			{
-				UCarCardButtonBase* Card = CreateWidget<UCarCardButtonBase>(this, CardClass);
-				Card->SetCar(*GetCarAt(CarIndex), CardTopText);
-				Card->OnClicked().AddWeakLambda(this, [this, CarIndex]()
-				{
-					// First click selects, clicking the selected card confirms it.
-					if (SelectedIndex == CarIndex) OnCarConfirmed.Broadcast(CarIndex);
-					else SelectCar(CarIndex);
-				});
-				Card->OnFocusReceived().AddWeakLambda(this, [this, CarIndex]()
-				{
-					// Keyboard / gamepad navigation selects the focused card.
-					// A mouse press also focuses the card: skip it, otherwise the click that follows
-					// would see the card as already selected and equip it on the first click.
-					if (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetPressedMouseButtons().Num() > 0) return;
-					if (SelectedIndex != CarIndex) SelectCar(CarIndex);
-				});
-				PanelCards->AddChild(Card);
-				Cards.Add(Card);
-			}
+			for (const int32 CarIndex : VisibleIndices) AddCard(CarIndex);
 		}
 		else if (!IsDesignTime())
 		{
@@ -149,6 +118,40 @@ void UCarCollectionUserWidget::RebuildCards()
 	// The first card is always selected after the list is (re)built.
 	SelectedIndex = INDEX_NONE;
 	SelectCar(VisibleIndices.Num() > 0 ? VisibleIndices[0] : INDEX_NONE);
+}
+
+void UCarCollectionUserWidget::UpdateVisibleIndices()
+{
+	VisibleIndices.Reset();
+	for (int32 i = 0; i < GetCarCount(); ++i)
+	{
+		if (Filter == ESwapCarFilter::All || GetCarAt(i)->bIsClassic) VisibleIndices.Add(i);
+	}
+}
+
+void UCarCollectionUserWidget::AddCard(int32 CarIndex)
+{
+	const FCarInfo* Car = GetCarAt(CarIndex);
+	UCarCardButtonBase* Card = Car ? CreateWidget<UCarCardButtonBase>(this, CardClass) : nullptr;
+	if (!IsValid(Card)) return;
+
+	Card->SetCar(*Car, CardTopText);
+	Card->OnClicked().AddWeakLambda(this, [this, CarIndex]()
+	{
+		// First click selects, clicking the selected card confirms it.
+		if (SelectedIndex == CarIndex) OnCarConfirmed.Broadcast(CarIndex);
+		else SelectCar(CarIndex);
+	});
+	Card->OnFocusReceived().AddWeakLambda(this, [this, CarIndex]()
+	{
+		// Keyboard / gamepad navigation selects the focused card.
+		// A mouse press also focuses the card: skip it, otherwise the click that follows
+		// would see the card as already selected and equip it on the first click.
+		if (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetPressedMouseButtons().Num() > 0) return;
+		if (SelectedIndex != CarIndex) SelectCar(CarIndex);
+	});
+	PanelCards->AddChild(Card);
+	Cards.Add(Card);
 }
 
 void UCarCollectionUserWidget::SelectCar(int32 CarIndex)

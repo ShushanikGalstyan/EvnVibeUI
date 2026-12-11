@@ -32,6 +32,8 @@ public:
 	FOnPopupEvent OnClosed;
 
 protected:
+	/** Deactivate + OnClosed. */
+	void Close();
 	virtual void NativeOnInitialized() override;
 	virtual void NativeOnActivated() override;
 	virtual void NativeOnDeactivated() override;

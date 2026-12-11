@@ -6,18 +6,6 @@
 #include "UI/Common/UIDebug.h"
 #include "Components/WidgetSwitcher.h"
 
-void UMainScreenUserWidget::ResolveScreens()
-{
-	if (!IsValid(WidgetSwitcherScreens)) return;
-	for (UWidget* Child : WidgetSwitcherScreens->GetAllChildren())
-	{
-		if (!Garage)  Garage  = Cast<UGarageUserWidget>(Child);
-		if (!SwapCar) SwapCar = Cast<USwapCarUserWidget>(Child);
-		if (!SellCar) SellCar = Cast<USellCarUserWidget>(Child);
-		if (!Customize) Customize = Cast<UCustomizeUserWidget>(Child);
-	}
-}
-
 UCommonActivatableWidget* UMainScreenUserWidget::GetScreen(int32 Index) const
 {
 	switch (Index)
@@ -33,7 +21,6 @@ UCommonActivatableWidget* UMainScreenUserWidget::GetScreen(int32 Index) const
 void UMainScreenUserWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
-	ResolveScreens();
 
 	if (IsValid(Garage))
 	{
@@ -45,9 +32,9 @@ void UMainScreenUserWidget::NativeOnInitialized()
 	if (IsValid(SellCar)) SellCar->OnClosed.AddUObject(this, &ThisClass::ShowGarage);
 	if (IsValid(Customize)) Customize->OnClosed.AddUObject(this, &ThisClass::ShowGarage);
 
-	if (!IsValid(Garage) || !IsValid(SwapCar) || !IsValid(SellCar))
+	if (!IsValid(Garage) || !IsValid(SwapCar) || !IsValid(SellCar) || !IsValid(Customize))
 	{
-		UIPrint(TEXT("MainScreen: Garage / SwapCar / SellCar missing in WidgetSwitcherScreens"), FColor::Red);
+		UIPrint(TEXT("MainScreen: Garage / SwapCar / SellCar / Customize not bound in WBP_MainScreen"), FColor::Red);
 	}
 }
 
@@ -68,25 +55,17 @@ void UMainScreenUserWidget::ShowGarage()
 	ShowScreen(GarageIndex);
 }
 
-void UMainScreenUserWidget::ShowSwapCar()
+template <typename TScreen>
+void UMainScreenUserWidget::ShowWithGarageVMs(TScreen* Screen, int32 Index)
 {
-	// Swap Car shows the Garage's money / stats and writes the equipped car into the Garage's build VM.
-	if (IsValid(SwapCar) && IsValid(Garage)) SwapCar->SetVMs(Garage->GetGarageVM(), Garage->GetCarBuildVM());
-	ShowScreen(SwapCarIndex);
+	// The screen shows the Garage's money / stats and writes into the Garage's build VM.
+	if (IsValid(Screen) && IsValid(Garage)) Screen->SetVMs(Garage->GetGarageVM(), Garage->GetCarBuildVM());
+	ShowScreen(Index);
 }
 
-void UMainScreenUserWidget::ShowSellCar()
-{
-	if (IsValid(SellCar) && IsValid(Garage)) SellCar->SetVMs(Garage->GetGarageVM(), Garage->GetCarBuildVM());
-	ShowScreen(SellCarIndex);
-}
-
-void UMainScreenUserWidget::ShowCustomize()
-{
-	if (!IsValid(Customize)) { UIPrint(TEXT("MainScreen: Customize missing in WidgetSwitcherScreens (index 3)"), FColor::Red); return; }
-	if (IsValid(Garage)) Customize->SetVMs(Garage->GetGarageVM(), Garage->GetCarBuildVM());
-	ShowScreen(CustomizeIndex);
-}
+void UMainScreenUserWidget::ShowSwapCar()   { ShowWithGarageVMs(SwapCar.Get(), SwapCarIndex); }
+void UMainScreenUserWidget::ShowSellCar()   { ShowWithGarageVMs(SellCar.Get(), SellCarIndex); }
+void UMainScreenUserWidget::ShowCustomize() { ShowWithGarageVMs(Customize.Get(), CustomizeIndex); }
 
 void UMainScreenUserWidget::ShowScreen(int32 Index)
 {

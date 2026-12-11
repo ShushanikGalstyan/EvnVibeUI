@@ -42,10 +42,15 @@ protected:
 	void ShowTab(int32 InIndex);
 	bool IsPopupOpen() const;
 	void OpenCustomColorPopup();
+	// NativeOnInitialized steps
+	void BindInputActions();
+	void SetupKeyHints();
+	/** Tabs, paint panel, custom color popup. */
+	void BindChildEvents();
 
 	void HandleSelectAction();
-	void HandleBrowseLeftAction();
-	void HandleBrowseRightAction();
+	/** A / D: Dir = -1 / +1 */
+	void HandleBrowse(int32 Dir);
 
 	static constexpr int32 PaintTabIndex  = 0;
 	static constexpr int32 VinylsTabIndex = 1;

@@ -7,7 +7,6 @@
 #include "UI/VMs/CarBuildVM.h"
 #include "UI/Widgets/GlobalHeaderUserWidget.h"
 #include "UI/Common/UIDebug.h"
-#include "Blueprint/WidgetTree.h"
 #include "CommonUITypes.h"
 #include "Input/CommonUIInputTypes.h"
 
@@ -15,8 +14,6 @@
 
 namespace
 {
-	const TCHAR* SwapCarInputTablePath = TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions");
-
 	bool SwapCarHasRow(const FDataTableRowHandle& H)
 	{
 		return !H.IsNull() && H.GetRow<FCommonInputActionDataBase>(TEXT("SwapCar")) != nullptr;
@@ -37,14 +34,6 @@ const FCarInfo* USwapCarUserWidget::GetEquippedCar() const
 
 void USwapCarUserWidget::ResolveCollection()
 {
-	if ((!IsValid(CarCollection) || !IsValid(CarDamage)) && WidgetTree)
-	{
-		WidgetTree->ForEachWidget([this](UWidget* W)
-		{
-			if (!CarCollection) CarCollection = Cast<UCarCollectionUserWidget>(W);
-			if (!CarDamage)     CarDamage     = Cast<UCarDamagedUserWidget>(W);
-		});
-	}
 	if (IsValid(CarCollection) && !CarCollection->OnCarSelected.IsBoundToObject(this))
 	{
 		CarCollection->OnCarSelected.AddUObject(this, &ThisClass::HandleCarSelected);
@@ -76,27 +65,15 @@ void USwapCarUserWidget::NativeOnInitialized()
 	bIsBackHandler = true; // ESC -> back
 	ResolveCollection();
 
-	// Default input rows (DT_CommonInputActions). BrowseLeft / BrowseRight are used only if those rows exist.
-	UDataTable* Table = LoadObject<UDataTable>(nullptr, SwapCarInputTablePath);
-	auto Fill = [Table](FDataTableRowHandle& H, const TCHAR* Row)
+	auto Bind = [this](const FDataTableRowHandle& Action, const FSimpleDelegate& Delegate)
 	{
-		if (!H.DataTable) H.DataTable = Table;
-		if (H.RowName.IsNone()) H.RowName = Row;
+		if (SwapCarHasRow(Action)) ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(Action, false, Delegate)));
 	};
-	Fill(SelectAction, TEXT("Select"));
-	Fill(BackAction, TEXT("Back"));
-	Fill(BrowseLeftAction, TEXT("BrowseLeft"));
-	Fill(BrowseRightAction, TEXT("BrowseRight"));
-
-	if (SwapCarHasRow(SelectAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(SelectAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction))));
+	Bind(SelectAction,      FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction));
 	// ESC: explicit binding (bIsBackHandler alone needs CommonUI's default back action in project settings).
-	if (SwapCarHasRow(BackAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BackAction, false, FSimpleDelegate::CreateWeakLambda(this, [this]() { NativeOnHandleBackAction(); }))));
-	if (SwapCarHasRow(BrowseLeftAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BrowseLeftAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowseLeftAction))));
-	if (SwapCarHasRow(BrowseRightAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BrowseRightAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowseRightAction))));
+	Bind(BackAction,        FSimpleDelegate::CreateWeakLambda(this, [this]() { NativeOnHandleBackAction(); }));
+	Bind(BrowseLeftAction,  FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowse, -1));
+	Bind(BrowseRightAction, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowse, +1));
 
 	if (IsValid(CarCollection)) CarCollection->SetKeyActions(SelectAction, BackAction);
 	ApplyKeyTexts();
@@ -131,14 +108,9 @@ UWidget* USwapCarUserWidget::NativeGetDesiredFocusTarget() const
 	return IsValid(CarCollection) ? CarCollection->GetSelectedCard() : nullptr;
 }
 
-void USwapCarUserWidget::HandleBrowseLeftAction()
+void USwapCarUserWidget::HandleBrowse(int32 Dir)
 {
-	if (IsValid(CarCollection)) CarCollection->Browse(-1);
-}
-
-void USwapCarUserWidget::HandleBrowseRightAction()
-{
-	if (IsValid(CarCollection)) CarCollection->Browse(+1);
+	if (IsValid(CarCollection)) CarCollection->Browse(Dir);
 }
 
 void USwapCarUserWidget::HandleCarSelected(int32 CarIndex)
@@ -154,7 +126,7 @@ void USwapCarUserWidget::EquipSelected()
 	EquippedIndex = CarCollection->GetSelectedIndex();
 	WriteEquippedToVM();
 	HandleCarSelected(EquippedIndex); // header -> "01 / EQUIPPED VEHICLE"
-	UIPrint(FString::Printf(TEXT("Swap Car: equipped %s"), *GetEquippedCar()->CarName.ToString()), FColor::Green);
+	if (const FCarInfo* Car = GetEquippedCar()) UIPrint(FString::Printf(TEXT("Swap Car: equipped %s"), *Car->CarName.ToString()), FColor::Green);
 	OnCarEquipped.Broadcast(EquippedIndex);
 }
 

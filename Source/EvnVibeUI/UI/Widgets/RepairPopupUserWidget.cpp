@@ -15,7 +15,6 @@
 
 namespace
 {
-	const TCHAR* InputTablePath = TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions");
 	constexpr int32 ContentIndexDetails  = 0;
 	constexpr int32 ContentIndexRepaired = 1;
 }
@@ -28,17 +27,16 @@ void URepairPopupUserWidget::SetVMs(UGarageVM* InGarageVM, UServiceVM* InService
 	CarBuildVM = InCarBuildVM;
 
 	// Any VM change (car name, money, price, percent) refreshes the popup.
-	if (IsValid(GarageVM))   EvnMVVM::BindAll(GarageVM, this, [this]() { Refresh(); });
-	if (IsValid(ServiceVM))  EvnMVVM::BindAll(ServiceVM, this, [this]() { Refresh(); });
+	for (UMVVMViewModelBase* VM : TArray<UMVVMViewModelBase*>{ GarageVM, ServiceVM })
+		if (IsValid(VM)) EvnMVVM::BindAll(VM, this, [this]() { Refresh(); });
 	if (IsValid(CarBuildVM)) EvnMVVM::BindAll(CarBuildVM, this, [this]() { UpdateTitle(); });
 	Refresh();
 }
 
 void URepairPopupUserWidget::UnbindVMs()
 {
-	if (IsValid(GarageVM))   EvnMVVM::UnbindAll(GarageVM, this);
-	if (IsValid(ServiceVM))  EvnMVVM::UnbindAll(ServiceVM, this);
-	if (IsValid(CarBuildVM)) EvnMVVM::UnbindAll(CarBuildVM, this);
+	for (UMVVMViewModelBase* VM : TArray<UMVVMViewModelBase*>{ GarageVM, ServiceVM, CarBuildVM })
+		if (IsValid(VM)) EvnMVVM::UnbindAll(VM, this);
 }
 
 void URepairPopupUserWidget::NativeDestruct()
@@ -61,24 +59,8 @@ void URepairPopupUserWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	bIsBackHandler = true; // ESC closes the popup
 
-	UDataTable* Table = LoadObject<UDataTable>(nullptr, InputTablePath);
-	auto MakeRow = [Table](const TCHAR* Row)
-	{
-		FDataTableRowHandle Handle;
-		Handle.DataTable = Table;
-		Handle.RowName = Row;
-		return Handle;
-	};
-	if (IsValid(CancelButtonBase))
-	{
-		CancelButtonBase->SetInputAction(MakeRow(TEXT("Back")));
-		CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCancelClicked);
-	}
-	if (IsValid(ConfirmButtonBase))
-	{
-		ConfirmButtonBase->SetInputAction(MakeRow(TEXT("Select")));
-		ConfirmButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleConfirmClicked);
-	}
+	if (IsValid(CancelButtonBase))  CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleCancelClicked);
+	if (IsValid(ConfirmButtonBase)) ConfirmButtonBase->OnClicked().AddUObject(this, &ThisClass::HandleConfirmClicked);
 }
 
 void URepairPopupUserWidget::NativeOnActivated()
@@ -143,8 +125,7 @@ void URepairPopupUserWidget::HandleConfirmClicked()
 	const bool bOnDetails = !IsValid(WidgetSwitcherContent) || WidgetSwitcherContent->GetActiveWidgetIndex() == ContentIndexDetails;
 	if (!bOnDetails)
 	{
-		DeactivateWidget(); // second press after repair closes the popup
-		OnClosed.Broadcast();
+		Close(); // second press after repair closes the popup
 		return;
 	}
 
@@ -167,6 +148,11 @@ void URepairPopupUserWidget::HandleConfirmClicked()
 void URepairPopupUserWidget::HandleCancelClicked()
 {
 	UIPrint(TEXT("Repair popup: cancel"), FColor::Orange);
+	Close();
+}
+
+void URepairPopupUserWidget::Close()
+{
 	DeactivateWidget();
 	OnClosed.Broadcast();
 }

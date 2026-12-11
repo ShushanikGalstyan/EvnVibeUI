@@ -10,7 +10,7 @@
 
 UWidgetBlueprint* UEvnWidgetBuilderLibrary::CreateWidgetBlueprint(const FString& PackagePath, const FString& AssetName, UClass* ParentClass)
 {
-	if (!ParentClass) return nullptr;
+	if (!IsValid(ParentClass)) return nullptr;
 
 	const FString PackageName = PackagePath / AssetName;
 	if (FindPackage(nullptr, *PackageName) || FPackageName::DoesPackageExist(PackageName))
@@ -20,10 +20,11 @@ UWidgetBlueprint* UEvnWidgetBuilderLibrary::CreateWidgetBlueprint(const FString&
 	}
 
 	UPackage* Package = CreatePackage(*PackageName);
+	if (!IsValid(Package)) return nullptr;
 	UBlueprint* BP = FKismetEditorUtilities::CreateBlueprint(ParentClass, Package, FName(*AssetName), BPTYPE_Normal,
 		UWidgetBlueprint::StaticClass(), UWidgetBlueprintGeneratedClass::StaticClass());
 	UWidgetBlueprint* WBP = Cast<UWidgetBlueprint>(BP);
-	if (!WBP) return nullptr;
+	if (!IsValid(WBP)) return nullptr;
 
 	FAssetRegistryModule::AssetCreated(WBP);
 	Package->MarkPackageDirty();
@@ -32,12 +33,12 @@ UWidgetBlueprint* UEvnWidgetBuilderLibrary::CreateWidgetBlueprint(const FString&
 
 UWidget* UEvnWidgetBuilderLibrary::AddWidget(UWidgetBlueprint* WidgetBlueprint, UClass* WidgetClass, FName Name, FName ParentName)
 {
-	if (!WidgetBlueprint || !WidgetBlueprint->WidgetTree || !WidgetClass || !WidgetClass->IsChildOf(UWidget::StaticClass())) return nullptr;
+	if (!IsValid(WidgetBlueprint) || !IsValid(WidgetBlueprint->WidgetTree) || !IsValid(WidgetClass) || !WidgetClass->IsChildOf(UWidget::StaticClass())) return nullptr;
 
 	UWidgetTree* Tree = WidgetBlueprint->WidgetTree;
 	Tree->Modify();
 	UWidget* Widget = Tree->ConstructWidget<UWidget>(TSubclassOf<UWidget>(WidgetClass), Name);
-	if (!Widget) return nullptr;
+	if (!IsValid(Widget)) return nullptr;
 
 	if (ParentName.IsNone())
 	{
@@ -46,7 +47,7 @@ UWidget* UEvnWidgetBuilderLibrary::AddWidget(UWidgetBlueprint* WidgetBlueprint, 
 	else
 	{
 		UPanelWidget* Parent = Cast<UPanelWidget>(Tree->FindWidget(ParentName));
-		if (!Parent)
+		if (!IsValid(Parent))
 		{
 			UE_LOG(LogTemp, Error, TEXT("[WidgetBuilder] parent %s not found / not a panel"), *ParentName.ToString());
 			return nullptr;
@@ -59,9 +60,43 @@ UWidget* UEvnWidgetBuilderLibrary::AddWidget(UWidgetBlueprint* WidgetBlueprint, 
 	return Widget;
 }
 
+UWidget* UEvnWidgetBuilderLibrary::AddWidgetBeside(UWidgetBlueprint* WidgetBlueprint, UClass* WidgetClass, FName Name, FName SiblingName)
+{
+	if (!IsValid(WidgetBlueprint) || !IsValid(WidgetBlueprint->WidgetTree)) return nullptr;
+	UWidgetTree* Tree = WidgetBlueprint->WidgetTree;
+	if (Tree->FindWidget(Name))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[WidgetBuilder] %s already exists, skipped"), *Name.ToString());
+		return nullptr;
+	}
+	UWidget* Sibling = Tree->FindWidget(SiblingName);
+	UPanelWidget* Parent = IsValid(Sibling) ? Sibling->GetParent() : nullptr;
+	if (!IsValid(Parent))
+	{
+		UE_LOG(LogTemp, Error, TEXT("[WidgetBuilder] sibling %s not found / has no parent"), *SiblingName.ToString());
+		return nullptr;
+	}
+	return AddWidget(WidgetBlueprint, WidgetClass, Name, Parent->GetFName());
+}
+
+UWidget* UEvnWidgetBuilderLibrary::AddWidgetBefore(UWidgetBlueprint* WidgetBlueprint, UClass* WidgetClass, FName Name, FName SiblingName)
+{
+	UWidget* Sibling = FindWidget(WidgetBlueprint, SiblingName);
+	UPanelWidget* Parent = IsValid(Sibling) ? Sibling->GetParent() : nullptr;
+	UWidget* Widget = IsValid(Parent) ? AddWidgetBeside(WidgetBlueprint, WidgetClass, Name, SiblingName) : nullptr;
+	if (!IsValid(Widget)) return nullptr;
+	Parent->ShiftChild(Parent->GetChildIndex(Sibling), Widget); // move in front of the sibling
+	return Widget;
+}
+
+UWidget* UEvnWidgetBuilderLibrary::FindWidget(UWidgetBlueprint* WidgetBlueprint, FName Name)
+{
+	return IsValid(WidgetBlueprint) && IsValid(WidgetBlueprint->WidgetTree) ? WidgetBlueprint->WidgetTree->FindWidget(Name) : nullptr;
+}
+
 bool UEvnWidgetBuilderLibrary::CompileWidgetBlueprint(UWidgetBlueprint* WidgetBlueprint)
 {
-	if (!WidgetBlueprint) return false;
+	if (!IsValid(WidgetBlueprint)) return false;
 	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(WidgetBlueprint);
 	FKismetEditorUtilities::CompileBlueprint(WidgetBlueprint);
 	WidgetBlueprint->MarkPackageDirty();

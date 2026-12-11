@@ -31,24 +31,8 @@ void USellConfirmPopupUserWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	bIsBackHandler = true; // ESC = Keep vehicle
 
-	UDataTable* Table = LoadObject<UDataTable>(nullptr, TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions"));
-	auto MakeRow = [Table](const TCHAR* Row)
-	{
-		FDataTableRowHandle H;
-		H.DataTable = Table;
-		H.RowName = Row;
-		return H;
-	};
-	if (IsValid(CancelButtonBase))
-	{
-		CancelButtonBase->SetInputAction(MakeRow(TEXT("Back")));
-		CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::Cancel);
-	}
-	if (IsValid(ConfirmButtonBase))
-	{
-		ConfirmButtonBase->SetInputAction(MakeRow(TEXT("Select")));
-		ConfirmButtonBase->OnClicked().AddUObject(this, &ThisClass::Confirm);
-	}
+	if (IsValid(CancelButtonBase))  CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::Cancel);
+	if (IsValid(ConfirmButtonBase)) ConfirmButtonBase->OnClicked().AddUObject(this, &ThisClass::Confirm);
 }
 
 void USellConfirmPopupUserWidget::NativeOnActivated()
@@ -78,15 +62,19 @@ void USellConfirmPopupUserWidget::Confirm()
 {
 	if (!IsActivated()) return;
 	UIPrint(TEXT("Sell popup: sell"), FColor::Green);
-	DeactivateWidget();
 	OnSellConfirmed.Broadcast();
-	OnClosed.Broadcast();
+	Close();
 }
 
 void USellConfirmPopupUserWidget::Cancel()
 {
 	if (!IsActivated()) return;
 	UIPrint(TEXT("Sell popup: keep vehicle"), FColor::Orange);
+	Close();
+}
+
+void USellConfirmPopupUserWidget::Close()
+{
 	DeactivateWidget();
 	OnClosed.Broadcast();
 }

@@ -20,6 +20,8 @@ public:
 	static FText GetKeyboardKeyText(const FDataTableRowHandle& InAction);
 
 protected:
+	/** KeyText / ActionText -> text blocks (empty ones are skipped). */
+	void ApplyTexts();
 	virtual void NativePreConstruct() override;
 
 	UPROPERTY(EditAnywhere, Category = "Hint") FDataTableRowHandle InputAction;

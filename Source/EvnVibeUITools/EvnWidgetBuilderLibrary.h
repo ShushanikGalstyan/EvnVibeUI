@@ -25,6 +25,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Evn|Widget Builder")
 	static UWidget* AddWidget(UWidgetBlueprint* WidgetBlueprint, UClass* WidgetClass, FName Name, FName ParentName);
 
+	/** Adds a widget named Name into the same panel as SiblingName (appended last). Returns nullptr if Name already exists. */
+	UFUNCTION(BlueprintCallable, Category = "Evn|Widget Builder")
+	static UWidget* AddWidgetBeside(UWidgetBlueprint* WidgetBlueprint, UClass* WidgetClass, FName Name, FName SiblingName);
+
+	/** Like AddWidgetBeside, but inserted right before SiblingName. */
+	UFUNCTION(BlueprintCallable, Category = "Evn|Widget Builder")
+	static UWidget* AddWidgetBefore(UWidgetBlueprint* WidgetBlueprint, UClass* WidgetClass, FName Name, FName SiblingName);
+
+	/** Template widget by name (to edit its slot / properties). */
+	UFUNCTION(BlueprintCallable, Category = "Evn|Widget Builder")
+	static UWidget* FindWidget(UWidgetBlueprint* WidgetBlueprint, FName Name);
+
 	/** Marks the WBP modified and compiles it. */
 	UFUNCTION(BlueprintCallable, Category = "Evn|Widget Builder")
 	static bool CompileWidgetBlueprint(UWidgetBlueprint* WidgetBlueprint);

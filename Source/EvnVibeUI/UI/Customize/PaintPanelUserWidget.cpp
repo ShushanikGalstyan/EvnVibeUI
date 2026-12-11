@@ -75,16 +75,12 @@ void UPaintPanelUserWidget::BuildSwatches()
 	HorizontalBoxColors->ClearChildren();
 	Swatches.Reset();
 
-	if (!SwatchClass)
-	{
-		SwatchClass = LoadClass<UColorSwatchButtonBase>(nullptr, TEXT("/Game/UI/Customize/WBP_ColorSwatch.WBP_ColorSwatch_C"));
-	}
-	if (!SwatchClass) return;
+	if (!IsValid(SwatchClass.Get())) return;
 
 	for (int32 i = 0; i < Colors.Num(); ++i)
 	{
 		UColorSwatchButtonBase* S = CreateWidget<UColorSwatchButtonBase>(this, SwatchClass);
-		if (!S) continue;
+		if (!IsValid(S)) continue;
 		S->SetPaintColor(Colors[i], i);
 		if (UHorizontalBoxSlot* HSlot = HorizontalBoxColors->AddChildToHorizontalBox(S))
 		{
@@ -115,15 +111,13 @@ void UPaintPanelUserWidget::SelectColor(int32 InIndex)
 {
 	if (!Colors.IsValidIndex(InIndex)) return;
 	PreviewColorIndex = InIndex;
-	Refresh();
-	OnPaintPreview.Broadcast(GetPreviewColor(), PreviewFinish);
+	RefreshAndPreview();
 }
 
 void UPaintPanelUserWidget::SelectFinish(EPaintFinish InFinish)
 {
 	PreviewFinish = InFinish;
-	Refresh();
-	OnPaintPreview.Broadcast(GetPreviewColor(), PreviewFinish);
+	RefreshAndPreview();
 }
 
 void UPaintPanelUserWidget::ConfirmSelected()
@@ -136,8 +130,7 @@ void UPaintPanelUserWidget::ConfirmSelected()
 void UPaintPanelUserWidget::SetCustomColor(const FLinearColor& InColor)
 {
 	PreviewCustomColor = InColor;
-	Refresh();
-	OnPaintPreview.Broadcast(GetPreviewColor(), PreviewFinish);
+	RefreshAndPreview();
 }
 
 void UPaintPanelUserWidget::EquipPreview()
@@ -155,6 +148,11 @@ void UPaintPanelUserWidget::ResetToEquipped()
 	PreviewColorIndex = EquippedColorIndex;
 	PreviewFinish = EquippedFinish;
 	PreviewCustomColor = EquippedCustomColor;
+	RefreshAndPreview();
+}
+
+void UPaintPanelUserWidget::RefreshAndPreview()
+{
 	Refresh();
 	OnPaintPreview.Broadcast(GetPreviewColor(), PreviewFinish);
 }

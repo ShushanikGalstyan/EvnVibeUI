@@ -62,6 +62,10 @@ protected:
 	virtual void NativeOnInitialized() override;
 
 	void RebuildCards();
+	/** Car indices shown with the current filter. */
+	void UpdateVisibleIndices();
+	/** Creates the card for one car and adds it to PanelCards. */
+	void AddCard(int32 CarIndex);
 	void UpdateCountText();
 
 	/** DA_Cars: the player's collection. */

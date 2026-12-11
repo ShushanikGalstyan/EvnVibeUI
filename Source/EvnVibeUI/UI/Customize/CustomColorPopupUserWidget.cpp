@@ -1,12 +1,12 @@
 #include "CustomColorPopupUserWidget.h"
 #include "UI/Widgets/DialogButtonBase.h"
+#include "Components/TextBlock.h"
 #include "UI/Common/UIDebug.h"
 #include "Components/Image.h"
 #include "Components/Slider.h"
 #include "Components/OverlaySlot.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/PanelWidget.h"
-#include "Blueprint/WidgetTree.h"
 #include "Engine/DataTable.h"
 #include "Engine/Texture2D.h"
 #include "TextureResource.h"
@@ -15,24 +15,10 @@
 
 namespace
 {
-	/** This popup's buttons are narrow: center "label [key]" instead of the wide side paddings of the shared WBPs. */
-	void CustomColorCenterContent(const UUserWidget* Button)
-	{
-		UWidget* Key = IsValid(Button) && Button->WidgetTree ? Button->WidgetTree->FindWidget(TEXT("TextKey")) : nullptr;
-		if (!Key) return;
-		if (UHorizontalBoxSlot* KeySlot = Cast<UHorizontalBoxSlot>(Key->Slot)) KeySlot->SetPadding(FMargin(10.f, 0.f, 0.f, 0.f));
-		UPanelWidget* Content = Key->GetParent();
-		if (UOverlaySlot* ContentSlot = Content ? Cast<UOverlaySlot>(Content->Slot) : nullptr)
-		{
-			ContentSlot->SetPadding(FMargin(0.f));
-			ContentSlot->SetHorizontalAlignment(HAlign_Center);
-		}
-	}
-
 	UTexture2D* CustomColorMakeTexture(int32 W, int32 H)
 	{
 		UTexture2D* T = UTexture2D::CreateTransient(W, H, PF_B8G8R8A8);
-		if (!T) return nullptr;
+		if (!IsValid(T)) return nullptr;
 		T->Filter = TF_Bilinear;
 		T->AddressX = TA_Clamp;
 		T->AddressY = TA_Clamp;
@@ -43,7 +29,7 @@ namespace
 
 	void CustomColorUpload(UTexture2D* T, const TArray<FColor>& Pixels, int32 W, int32 H)
 	{
-		if (!T) return;
+		if (!IsValid(T)) return;
 		// Pixels must stay alive until the render thread copies them (they are members of the popup).
 		FUpdateTextureRegion2D* Region = new FUpdateTextureRegion2D(0, 0, 0, 0, W, H);
 		T->UpdateTextureRegions(0, 1, Region, W * sizeof(FColor), sizeof(FColor), (uint8*)Pixels.GetData(),
@@ -82,8 +68,9 @@ FLinearColor UCustomColorPopupUserWidget::GetColor() const
 void UCustomColorPopupUserWidget::NativePreConstruct()
 {
 	Super::NativePreConstruct();
-	CustomColorCenterContent(CancelButtonBase);
-	CustomColorCenterContent(ConfirmButtonBase);
+	// This popup's buttons are narrow.
+	if (IsValid(CancelButtonBase))  CancelButtonBase->CenterContent();
+	if (IsValid(ConfirmButtonBase)) ConfirmButtonBase->CenterContent();
 	if (IsValid(SliderHue)) SliderHue->SetValue(Hue);
 	Refresh();
 }
@@ -93,23 +80,15 @@ void UCustomColorPopupUserWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	bIsBackHandler = true;
 
-	UDataTable* Table = LoadObject<UDataTable>(nullptr, TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions"));
-	if (IsValid(CancelButtonBase))
+	auto SetupButton = [this](UDialogButtonBase* Button, const FText& Label, void (ThisClass::*OnClick)())
 	{
-		FDataTableRowHandle Back; Back.DataTable = Table; Back.RowName = TEXT("Back");
-		CancelButtonBase->SetInputAction(Back);
-		CancelButtonBase->OnClicked().AddUObject(this, &ThisClass::Cancel);
-	}
-	if (IsValid(ConfirmButtonBase))
-	{
-		FDataTableRowHandle Select; Select.DataTable = Table; Select.RowName = TEXT("Select");
-		ConfirmButtonBase->SetInputAction(Select);
-		ConfirmButtonBase->OnClicked().AddUObject(this, &ThisClass::Confirm);
-	}
+		if (!IsValid(Button)) return;
+		Button->SetLabel(Label);
+		Button->OnClicked().AddUObject(this, OnClick);
+	};
+	SetupButton(CancelButtonBase,  LOCTEXT("Cancel", "Cancel"),         &ThisClass::Cancel);
+	SetupButton(ConfirmButtonBase, LOCTEXT("Preview", "Preview color"), &ThisClass::Confirm);
 	if (IsValid(SliderHue)) SliderHue->OnValueChanged.AddDynamic(this, &ThisClass::HandleHueChanged);
-
-	if (IsValid(CancelButtonBase))  CancelButtonBase->SetLabel(LOCTEXT("Cancel", "Cancel"));
-	if (IsValid(ConfirmButtonBase)) ConfirmButtonBase->SetLabel(LOCTEXT("Preview", "Preview color"));
 }
 
 void UCustomColorPopupUserWidget::CreateGradientTextures()
@@ -126,6 +105,7 @@ void UCustomColorPopupUserWidget::CreateGradientTextures()
 	if (!HueTexture && IsValid(SliderHue))
 	{
 		HueTexture = CustomColorMakeTexture(HueTextureWidth, 1);
+		if (!IsValid(HueTexture)) return;
 		TArray<FColor> HuePixels;
 		HuePixels.SetNum(HueTextureWidth);
 		for (int32 x = 0; x < HueTextureWidth; ++x)
@@ -209,16 +189,19 @@ void UCustomColorPopupUserWidget::Confirm()
 {
 	if (!IsActivated()) return;
 	UIPrint(TEXT("Custom color: preview"), FColor::Green);
-	const FLinearColor Picked = GetColor();
-	DeactivateWidget();
-	OnColorPicked.Broadcast(Picked);
-	OnClosed.Broadcast();
+	OnColorPicked.Broadcast(GetColor());
+	Close();
 }
 
 void UCustomColorPopupUserWidget::Cancel()
 {
 	if (!IsActivated()) return;
 	UIPrint(TEXT("Custom color: cancel"), FColor::Orange);
+	Close();
+}
+
+void UCustomColorPopupUserWidget::Close()
+{
 	DeactivateWidget();
 	OnClosed.Broadcast();
 }

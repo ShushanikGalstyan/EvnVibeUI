@@ -14,8 +14,6 @@
 
 namespace
 {
-	const TCHAR* CustomizeInputTablePath = TEXT("/Game/UI/Input/DT_CommonInputActions.DT_CommonInputActions");
-
 	bool CustomizeHasRow(const FDataTableRowHandle& H)
 	{
 		return !H.IsNull() && H.GetRow<FCommonInputActionDataBase>(TEXT("Customize")) != nullptr;
@@ -34,34 +32,40 @@ void UCustomizeUserWidget::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 	bIsBackHandler = true;
-
-	UDataTable* Table = LoadObject<UDataTable>(nullptr, CustomizeInputTablePath);
-	auto Fill = [Table](FDataTableRowHandle& H, const TCHAR* Row)
-	{
-		if (!H.DataTable) H.DataTable = Table;
-		if (H.RowName.IsNone()) H.RowName = Row;
-	};
-	Fill(SelectAction, TEXT("Select"));
-	Fill(BackAction, TEXT("Back"));
-	Fill(BrowseLeftAction, TEXT("BrowseLeft"));
-	Fill(BrowseRightAction, TEXT("BrowseRight"));
-
-	if (CustomizeHasRow(SelectAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(SelectAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction))));
-	if (CustomizeHasRow(BackAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BackAction, false, FSimpleDelegate::CreateWeakLambda(this, [this]() { NativeOnHandleBackAction(); }))));
-	if (CustomizeHasRow(BrowseLeftAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BrowseLeftAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowseLeftAction))));
-	if (CustomizeHasRow(BrowseRightAction))
-		ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(BrowseRightAction, false, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowseRightAction))));
-
-	// Key hints
-	if (IsValid(KeyHintSelect)) { KeyHintSelect->SetActionText(LOCTEXT("KeySelect", "Choose a color")); if (CustomizeHasRow(SelectAction)) KeyHintSelect->SetInputAction(SelectAction); }
-	if (IsValid(KeyHintBack))   { KeyHintBack->SetActionText(LOCTEXT("KeyBack", "Back"));               if (CustomizeHasRow(BackAction))   KeyHintBack->SetInputAction(BackAction); }
-	if (IsValid(KeyHintBrowse)) KeyHintBrowse->SetActionText(LOCTEXT("KeyBrowse", "Browse colors"));
-
+	BindInputActions();
+	SetupKeyHints();
 	if (IsValid(GlobalHeader)) GlobalHeader->SetTitle(LOCTEXT("Title", "CUSTOMIZE"));
+	BindChildEvents();
+}
 
+void UCustomizeUserWidget::BindInputActions()
+{
+	auto Bind = [this](const FDataTableRowHandle& Action, const FSimpleDelegate& Delegate)
+	{
+		if (CustomizeHasRow(Action)) ActionHandles.Add(RegisterUIActionBinding(FBindUIActionArgs(Action, false, Delegate)));
+	};
+	Bind(SelectAction,      FSimpleDelegate::CreateUObject(this, &ThisClass::HandleSelectAction));
+	// ESC: explicit binding (bIsBackHandler alone needs CommonUI's default back action in project settings).
+	Bind(BackAction,        FSimpleDelegate::CreateWeakLambda(this, [this]() { NativeOnHandleBackAction(); }));
+	Bind(BrowseLeftAction,  FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowse, -1));
+	Bind(BrowseRightAction, FSimpleDelegate::CreateUObject(this, &ThisClass::HandleBrowse, +1));
+}
+
+void UCustomizeUserWidget::SetupKeyHints()
+{
+	auto SetupHint = [](UKeyHintUserWidget* Hint, const FText& Text, const FDataTableRowHandle& Action)
+	{
+		if (!IsValid(Hint)) return;
+		Hint->SetActionText(Text);
+		if (CustomizeHasRow(Action)) Hint->SetInputAction(Action);
+	};
+	SetupHint(KeyHintSelect, LOCTEXT("KeySelect", "Choose a color"), SelectAction);
+	SetupHint(KeyHintBack,   LOCTEXT("KeyBack", "Back"),             BackAction);
+	if (IsValid(KeyHintBrowse)) KeyHintBrowse->SetActionText(LOCTEXT("KeyBrowse", "Browse colors"));
+}
+
+void UCustomizeUserWidget::BindChildEvents()
+{
 	if (IsValid(PaintTab))  PaintTab->OnClicked().AddWeakLambda(this, [this]() { ShowTab(PaintTabIndex); });
 	if (IsValid(VinylsTab)) VinylsTab->OnClicked().AddWeakLambda(this, [this]() { ShowTab(VinylsTabIndex); });
 
@@ -74,7 +78,8 @@ void UCustomizeUserWidget::NativeOnInitialized()
 		});
 		CustomColorPopup->OnClosed.AddWeakLambda(this, [this]()
 		{
-			if (IsValid(PaintPanel)) if (UWidget* W = PaintPanel->GetSelectedSwatch()) W->SetFocus();
+			UWidget* W = IsValid(PaintPanel) ? PaintPanel->GetSelectedSwatch() : nullptr;
+			if (IsValid(W)) W->SetFocus();
 		});
 	}
 }
@@ -136,14 +141,9 @@ void UCustomizeUserWidget::HandleSelectAction()
 	if (bPaintTab && IsValid(PaintPanel)) PaintPanel->ConfirmSelected();
 }
 
-void UCustomizeUserWidget::HandleBrowseLeftAction()
+void UCustomizeUserWidget::HandleBrowse(int32 Dir)
 {
-	if (!IsPopupOpen() && IsValid(PaintPanel)) PaintPanel->Browse(-1);
-}
-
-void UCustomizeUserWidget::HandleBrowseRightAction()
-{
-	if (!IsPopupOpen() && IsValid(PaintPanel)) PaintPanel->Browse(1);
+	if (!IsPopupOpen() && IsValid(PaintPanel)) PaintPanel->Browse(Dir);
 }
 
 #undef LOCTEXT_NAMESPACE
