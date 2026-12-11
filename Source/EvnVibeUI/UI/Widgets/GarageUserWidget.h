@@ -168,6 +168,11 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> TextStatus;
 	UPROPERTY(Transient, meta = (BindWidgetAnimOptional)) TObjectPtr<UWidgetAnimation> ShowStatusInfoAnim;
 
+	/** "LICENSE PLATE SAVED": its show animation is played after the new plate is paid. */
+	void ShowPlateSaved(int32 Cost);
+	UPROPERTY(Transient, meta = (BindWidgetAnimOptional)) TObjectPtr<UWidgetAnimation> ShowPlateSavedAnim;
+	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UTextBlock> PlateCost;
+
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageBackground;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageHeaderBackground;
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageFooterBackground;

@@ -21,6 +21,7 @@
 #include "Components/SizeBox.h"
 #include "Animation/WidgetAnimation.h"
 #include "Input/CommonUIInputTypes.h"
+#include "UI/Common/EvnFormat.h"
 
 #define LOCTEXT_NAMESPACE "Garage"
 
@@ -315,8 +316,10 @@ void UGarageUserWidget::HandleCancelPlate()
 void UGarageUserWidget::HandlePlateConfirmed()
 {
 	if (!bEditingPlate || !IsValid(PlateConfirmPopup) || !IsValid(GarageVM)) { return; }
-	GarageVM->SetMoney(GarageVM->GetMoney() - PlateConfirmPopup->GetPrice());
+	const int32 Cost = PlateConfirmPopup->GetPrice();
+	GarageVM->SetMoney(GarageVM->GetMoney() - Cost);
 	ExitPlateEdit(true);
+	ShowPlateSaved(Cost);
 }
 
 void UGarageUserWidget::SetFooterMode(bool bInPlateEdit)
@@ -459,6 +462,12 @@ void UGarageUserWidget::ShowStatusInfo(const FText& InStatus)
 	if (IsValid(TextStatus)) { TextStatus->SetText(InStatus); }
 	if (IsValid(ShowStatusInfoAnim)) { PlayAnimation(ShowStatusInfoAnim, 0.f, 1, EUMGSequencePlayMode::Forward); }
 	UIPrint(InStatus.ToString(), FColor::Green);
+}
+
+void UGarageUserWidget::ShowPlateSaved(int32 Cost)
+{
+	if (IsValid(PlateCost)) { PlateCost->SetText(FText::FromString(EvnFormat::WithCommas(Cost))); } // "$" is in the WBP text
+	if (IsValid(ShowPlateSavedAnim)) { PlayAnimation(ShowPlateSavedAnim, 0.f, 1, EUMGSequencePlayMode::Forward); }
 }
 
 #undef LOCTEXT_NAMESPACE
