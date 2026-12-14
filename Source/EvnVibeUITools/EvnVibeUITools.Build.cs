@@ -1,6 +1,6 @@
 using UnrealBuildTool;
 
-/** Editor-only helpers (used from Python scripts to build Widget Blueprints). */
+/** Editor-only helpers: Armenian glyphs for the editor font, Widget Blueprint builder library. */
 public class EvnVibeUITools : ModuleRules
 {
 	public EvnVibeUITools(ReadOnlyTargetRules Target) : base(Target)
