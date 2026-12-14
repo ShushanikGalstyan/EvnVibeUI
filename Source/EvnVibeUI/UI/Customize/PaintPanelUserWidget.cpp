@@ -3,7 +3,6 @@
 #include "ColorSwatchButtonBase.h"
 #include "PaintColor.h"
 #include "UI/Widgets/DialogButtonBase.h"
-#include "UI/Common/UIDebug.h"
 #include "Components/TextBlock.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
@@ -12,10 +11,10 @@
 
 namespace
 {
-	FPaintColor PaintPanelMakeColor(const TCHAR* InName, uint32 InHex, bool bInCustom = false)
+	FPaintColor PaintPanelMakeColor(const FText& InName, uint32 InHex, bool bInCustom = false)
 	{
 		FPaintColor C;
-		C.Name = FText::FromString(InName);
+		C.Name = InName;
 		C.Color = FLinearColor(FColor((InHex >> 16) & 0xFF, (InHex >> 8) & 0xFF, InHex & 0xFF));
 		C.bIsCustom = bInCustom;
 		return C;
@@ -27,17 +26,17 @@ UPaintPanelUserWidget::UPaintPanelUserWidget(const FObjectInitializer& ObjectIni
 {
 	// Defaults only: editable in Class Defaults -> Paint -> Colors.
 	Colors = {
-		PaintPanelMakeColor(TEXT("Arctic"),   0xFCFCFC),
-		PaintPanelMakeColor(TEXT("Silver"),   0xA8A9AC),
-		PaintPanelMakeColor(TEXT("Graphite"), 0x4F5053),
-		PaintPanelMakeColor(TEXT("Obsidian"), 0x18191C),
-		PaintPanelMakeColor(TEXT("Ruby"),     0xA21D32),
-		PaintPanelMakeColor(TEXT("Copper"),   0xE9942F),
-		PaintPanelMakeColor(TEXT("Sunburst"), 0xF5D637),
-		PaintPanelMakeColor(TEXT("Sage"),     0x719978),
-		PaintPanelMakeColor(TEXT("Cobalt"),   0x266BB9),
-		PaintPanelMakeColor(TEXT("Violet"),   0x8551AC),
-		PaintPanelMakeColor(TEXT("Custom"),   0xFFFFFF, true),
+		PaintPanelMakeColor(LOCTEXT("ColorArctic", "Arctic"),   0xFCFCFC),
+		PaintPanelMakeColor(LOCTEXT("ColorSilver", "Silver"),   0xA8A9AC),
+		PaintPanelMakeColor(LOCTEXT("ColorGraphite", "Graphite"), 0x4F5053),
+		PaintPanelMakeColor(LOCTEXT("ColorObsidian", "Obsidian"), 0x18191C),
+		PaintPanelMakeColor(LOCTEXT("ColorRuby", "Ruby"),     0xA21D32),
+		PaintPanelMakeColor(LOCTEXT("ColorCopper", "Copper"),   0xE9942F),
+		PaintPanelMakeColor(LOCTEXT("ColorSunburst", "Sunburst"), 0xF5D637),
+		PaintPanelMakeColor(LOCTEXT("ColorSage", "Sage"),     0x719978),
+		PaintPanelMakeColor(LOCTEXT("ColorCobalt", "Cobalt"),   0x266BB9),
+		PaintPanelMakeColor(LOCTEXT("ColorViolet", "Violet"),   0x8551AC),
+		PaintPanelMakeColor(LOCTEXT("ColorCustom", "Custom"),   0xFFFFFF, true),
 	};
 }
 
@@ -56,7 +55,13 @@ void UPaintPanelUserWidget::NativeOnInitialized()
 	Super::NativeOnInitialized();
 	for (UFinishButtonBase* B : GetFinishButtons())
 	{
-		B->OnClicked().AddWeakLambda(this, [this, B]() { SelectFinish(B->GetFinish()); });
+		B->OnClicked().AddWeakLambda(this, [this, B]()
+		{
+			if (IsValid(B))
+			{
+				SelectFinish(B->GetFinish());
+			}
+		});
 	}
 	if (IsValid(ResetButtonBase)) { ResetButtonBase->OnClicked().AddUObject(this, &ThisClass::ResetToEquipped); }
 	if (IsValid(EquipButtonBase)) { EquipButtonBase->OnClicked().AddUObject(this, &ThisClass::EquipPreview); }
@@ -141,7 +146,6 @@ void UPaintPanelUserWidget::EquipPreview()
 	EquippedColorIndex = PreviewColorIndex;
 	EquippedFinish = PreviewFinish;
 	EquippedCustomColor = PreviewCustomColor;
-	UIPrint(FString::Printf(TEXT("Customize: equipped %s"), *GetPaintName(EquippedColorIndex, EquippedFinish).ToString()), FColor::Green);
 	Refresh();
 	OnPaintEquipped.Broadcast(GetPreviewColor(), PreviewFinish);
 }
@@ -179,7 +183,13 @@ FText UPaintPanelUserWidget::GetPaintName(int32 InColorIndex, EPaintFinish InFin
 
 void UPaintPanelUserWidget::Refresh()
 {
-	for (UFinishButtonBase* B : GetFinishButtons()) { B->SetFinishSelected(B->GetFinish() == PreviewFinish); }
+	for (UFinishButtonBase* B : GetFinishButtons())
+	{
+		if (IsValid(B))
+		{
+			B->SetFinishSelected(B->GetFinish() == PreviewFinish);
+		}
+	}
 	for (int32 i = 0; i < Swatches.Num(); ++i)
 	{
 		if (IsValid(Swatches[i])) { Swatches[i]->SetSwatchSelected(i == PreviewColorIndex); }

@@ -12,7 +12,7 @@ UFinishButtonBase::UFinishButtonBase(const FObjectInitializer& ObjectInitializer
 void UFinishButtonBase::NativePreConstruct()
 {
 	Super::NativePreConstruct();
-	if (IsValid(TextLabel)) { TextLabel->SetText(FText::FromString(PaintFinish::GetDisplayName(Finish).ToString().ToUpper())); }
+	if (IsValid(TextLabel)) { TextLabel->SetText(PaintFinish::GetDisplayName(Finish).ToUpper()); }
 	UpdateVisuals();
 }
 

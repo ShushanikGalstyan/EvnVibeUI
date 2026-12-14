@@ -1,3 +1,3 @@
-#include "Modules/ModuleManager.h"
+#include "EvnVibeUIToolsModule.h"
 
-IMPLEMENT_MODULE(FDefaultModuleImpl, EvnVibeUITools);
+IMPLEMENT_MODULE(FEvnVibeUIToolsModule, EvnVibeUITools);

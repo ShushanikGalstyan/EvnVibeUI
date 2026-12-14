@@ -1,7 +1,6 @@
 #include "CustomColorPopupUserWidget.h"
 #include "UI/Widgets/DialogButtonBase.h"
 #include "Components/TextBlock.h"
-#include "UI/Common/UIDebug.h"
 #include "Components/Image.h"
 #include "Components/Slider.h"
 #include "Components/OverlaySlot.h"
@@ -134,7 +133,7 @@ void UCustomColorPopupUserWidget::CreateGradientTextures()
 
 void UCustomColorPopupUserWidget::UpdateSVTexture()
 {
-	if (!SVTexture || FMath::IsNearlyEqual(BuiltHue, Hue)) { return; }
+	if (!IsValid(SVTexture) || FMath::IsNearlyEqual(BuiltHue, Hue)) { return; }
 	BuiltHue = Hue;
 
 	// Same HSV -> RGB as GetColor(), done in sRGB (display) space so the gradient looks even, not abrupt.
@@ -188,7 +187,6 @@ UWidget* UCustomColorPopupUserWidget::NativeGetDesiredFocusTarget() const
 void UCustomColorPopupUserWidget::Confirm()
 {
 	if (!IsActivated()) { return; }
-	UIPrint(TEXT("Custom color: preview"), FColor::Green);
 	OnColorPicked.Broadcast(GetColor());
 	Close();
 }
@@ -196,7 +194,6 @@ void UCustomColorPopupUserWidget::Confirm()
 void UCustomColorPopupUserWidget::Cancel()
 {
 	if (!IsActivated()) { return; }
-	UIPrint(TEXT("Custom color: cancel"), FColor::Orange);
 	Close();
 }
 

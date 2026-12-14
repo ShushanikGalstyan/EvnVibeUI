@@ -1,7 +1,6 @@
 #include "KeepLastVehiclePopupUserWidget.h"
 #include "UI/Widgets/CancelButtonBase.h"
 #include "UI/Widgets/ConfirmButtonBase.h"
-#include "UI/Common/UIDebug.h"
 #include "Components/TextBlock.h"
 #include "Engine/DataTable.h"
 
@@ -62,7 +61,6 @@ UWidget* UKeepLastVehiclePopupUserWidget::NativeGetDesiredFocusTarget() const
 void UKeepLastVehiclePopupUserWidget::Cancel()
 {
 	if (!IsActivated()) { return; }
-	UIPrint(TEXT("Keep last vehicle popup: back"), FColor::Orange);
 	DeactivateWidget();
 	OnClosed.Broadcast();
 }

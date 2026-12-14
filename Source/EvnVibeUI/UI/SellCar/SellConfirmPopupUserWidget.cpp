@@ -3,7 +3,6 @@
 #include "UI/Widgets/CancelButtonBase.h"
 #include "UI/Widgets/ConfirmButtonBase.h"
 #include "UI/Common/EvnFormat.h"
-#include "UI/Common/UIDebug.h"
 #include "Components/TextBlock.h"
 #include "Engine/DataTable.h"
 
@@ -73,7 +72,6 @@ UWidget* USellConfirmPopupUserWidget::NativeGetDesiredFocusTarget() const
 void USellConfirmPopupUserWidget::Confirm()
 {
 	if (!IsActivated()) { return; }
-	UIPrint(TEXT("Sell popup: sell"), FColor::Green);
 	OnSellConfirmed.Broadcast();
 	Close();
 }
@@ -81,7 +79,6 @@ void USellConfirmPopupUserWidget::Confirm()
 void USellConfirmPopupUserWidget::Cancel()
 {
 	if (!IsActivated()) { return; }
-	UIPrint(TEXT("Sell popup: keep vehicle"), FColor::Orange);
 	Close();
 }
 

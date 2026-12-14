@@ -8,7 +8,6 @@
 #include "UI/Widgets/KeepLastVehiclePopupUserWidget.h"
 #include "UI/VMs/GarageVM.h"
 #include "UI/VMs/CarBuildVM.h"
-#include "UI/Common/UIDebug.h"
 #include "UI/Common/EvnFormat.h"
 #include "Components/TextBlock.h"
 #include "Animation/WidgetAnimation.h"
@@ -115,7 +114,6 @@ bool USellCarUserWidget::NativeOnHandleBackAction()
 	// Popup open -> ESC = Keep vehicle, not back to the Garage.
 	if (IsValid(SellConfirm) && SellConfirm->IsActivated())         { SellConfirm->Cancel(); return true; }
 	if (IsValid(KeepLastVehicle) && KeepLastVehicle->IsActivated()) { KeepLastVehicle->Cancel(); return true; }
-	UIPrint(TEXT("Sell Car: back [ESC] -> Garage"), FColor::Orange);
 	DeactivateWidget();
 	OnClosed.Broadcast();
 	return true;
@@ -187,7 +185,6 @@ void USellCarUserWidget::ReviewSale()
 			KeepLastVehicle->SetUsableVehicleCount(Usable);
 			KeepLastVehicle->ActivateWidget();
 		}
-		UIPrint(TEXT("Sell Car: blocked, last usable vehicle"), FColor::Orange);
 		return;
 	}
 	if (!IsValid(SellConfirm)) { return; }
@@ -195,7 +192,6 @@ void USellCarUserWidget::ReviewSale()
 	const FText ActiveCar = IsValid(CarBuildVM) ? CarBuildVM->GetCarName() : FText::GetEmpty();
 	SellConfirm->Setup(*Car, IsValid(GarageVM) ? GarageVM->GetMoney() : 0, ActiveCar);
 	SellConfirm->ActivateWidget();
-	UIPrint(FString::Printf(TEXT("Sell Car: review sale %s"), *Car->CarName.ToString()), FColor::Green);
 }
 
 void USellCarUserWidget::SellSelected()
@@ -206,7 +202,6 @@ void USellCarUserWidget::SellSelected()
 	const FCarInfo Sold = *Car; // copy: the collection removes it below
 	if (IsValid(GarageVM)) { GarageVM->SetMoney(GarageVM->GetMoney() + Sold.SellPrice); }
 	CarCollection->RemoveCar(CarCollection->GetSelectedIndex());
-	UIPrint(FString::Printf(TEXT("Sell Car: sold %s for %d"), *Sold.CarName.ToString(), Sold.SellPrice), FColor::Green);
 	OnCarSold.Broadcast(Sold);
 
 	// "VEHICLE SOLD" toast.

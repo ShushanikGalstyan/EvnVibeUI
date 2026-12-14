@@ -3,7 +3,6 @@
 #include "UI/SwapCar/SwapCarUserWidget.h"
 #include "UI/SellCar/SellCarUserWidget.h"
 #include "UI/Customize/CustomizeUserWidget.h"
-#include "UI/Common/UIDebug.h"
 #include "Components/WidgetSwitcher.h"
 
 UCommonActivatableWidget* UMainScreenUserWidget::GetScreen(int32 Index) const
@@ -28,11 +27,6 @@ void UMainScreenUserWidget::NativeOnInitialized()
 	if (IsValid(SwapCar)) { SwapCar->OnClosed.AddUObject(this, &ThisClass::ShowGarage); }
 	if (IsValid(SellCar)) { SellCar->OnClosed.AddUObject(this, &ThisClass::ShowGarage); }
 	if (IsValid(Customize)) { Customize->OnClosed.AddUObject(this, &ThisClass::ShowGarage); }
-
-	if (!IsValid(Garage) || !IsValid(SwapCar) || !IsValid(SellCar) || !IsValid(Customize))
-	{
-		UIPrint(TEXT("MainScreen: Garage / SwapCar / SellCar / Customize not bound in WBP_MainScreen"), FColor::Red);
-	}
 }
 
 void UMainScreenUserWidget::NativeOnActivated()

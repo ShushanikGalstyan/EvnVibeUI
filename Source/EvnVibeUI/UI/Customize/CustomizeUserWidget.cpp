@@ -5,7 +5,6 @@
 #include "UI/Widgets/GlobalHeaderUserWidget.h"
 #include "UI/Widgets/CurrentBuildUserWidget.h"
 #include "UI/Widgets/KeyHintUserWidget.h"
-#include "UI/Common/UIDebug.h"
 #include "Components/WidgetSwitcher.h"
 #include "CommonUITypes.h"
 #include "Input/CommonUIInputTypes.h"
@@ -115,7 +114,6 @@ bool UCustomizeUserWidget::NativeOnHandleBackAction()
 	if (!IsActivated()) { return false; }
 	if (IsPopupOpen()) { CustomColorPopup->Cancel(); return true; }
 
-	UIPrint(TEXT("Customize: back [ESC] -> Garage"), FColor::Orange);
 	DeactivateWidget();
 	OnClosed.Broadcast();
 	return true;

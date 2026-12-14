@@ -6,7 +6,6 @@
 #include "CarCollectionUserWidget.h"
 #include "UI/VMs/CarBuildVM.h"
 #include "UI/Widgets/GlobalHeaderUserWidget.h"
-#include "UI/Common/UIDebug.h"
 #include "CommonUITypes.h"
 #include "Input/CommonUIInputTypes.h"
 
@@ -103,7 +102,6 @@ void USwapCarUserWidget::NativeOnDeactivated()
 bool USwapCarUserWidget::NativeOnHandleBackAction()
 {
 	if (!IsActivated()) { return false; }
-	UIPrint(TEXT("Swap Car: back [ESC] -> Garage"), FColor::Orange);
 	DeactivateWidget();
 	OnClosed.Broadcast();
 	return true;
@@ -132,7 +130,6 @@ void USwapCarUserWidget::EquipSelected()
 	EquippedIndex = CarCollection->GetSelectedIndex();
 	WriteEquippedToVM();
 	HandleCarSelected(EquippedIndex); // header -> "01 / EQUIPPED VEHICLE"
-	if (const FCarInfo* Car = GetEquippedCar()) { UIPrint(FString::Printf(TEXT("Swap Car: equipped %s"), *Car->CarName.ToString()), FColor::Green); }
 	OnCarEquipped.Broadcast(EquippedIndex);
 }
 

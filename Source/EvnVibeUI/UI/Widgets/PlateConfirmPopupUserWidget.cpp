@@ -2,7 +2,6 @@
 #include "UI/Widgets/CancelButtonBase.h"
 #include "UI/Widgets/ConfirmButtonBase.h"
 #include "UI/Common/EvnFormat.h"
-#include "UI/Common/UIDebug.h"
 #include "Components/TextBlock.h"
 
 void UPlateConfirmPopupUserWidget::Setup(const FText& InVehicle, const FText& InPlate, int64 InMoney)
@@ -71,7 +70,6 @@ void UPlateConfirmPopupUserWidget::Confirm()
 	if (!IsActivated()) { return; }
 	if (!bCanAfford)
 	{
-		UIPrint(TEXT("Plate popup: not enough money"), FColor::Red);
 		return;
 	}
 	DeactivateWidget();
@@ -81,6 +79,5 @@ void UPlateConfirmPopupUserWidget::Confirm()
 void UPlateConfirmPopupUserWidget::Cancel()
 {
 	if (!IsActivated()) { return; }
-	UIPrint(TEXT("Plate popup: cancel"), FColor::Orange);
 	DeactivateWidget();
 }

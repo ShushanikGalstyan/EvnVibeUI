@@ -58,7 +58,7 @@ protected:
 	UMenuButtonBase* GetSelectedMenuButton() const;
 	FDelegateHandle MenuSelectedHandle;
 	/** Button + frame of the last menu selection: the click that selects a button must not also open its screen. */
-	TWeakObjectPtr<UMenuButtonBase> LastSelectedButton;
+	UPROPERTY(Transient) TWeakObjectPtr<UMenuButtonBase> LastSelectedButton;
 	uint64 LastSelectedFrame = 0;
 	/** true = Button was already selected before this press (2nd press opens the screen). Otherwise selects it. */
 	bool SelectOrConfirm(UMenuButtonBase* Button);
@@ -105,7 +105,7 @@ protected:
 	bool bEditingPlate = false;
 	FText TitleBeforePlateEdit;
 	/** Visibility of the other footer widgets before plate editing (restored on exit). */
-	TMap<TWeakObjectPtr<UWidget>, ESlateVisibility> FooterVisibilityBeforePlateEdit;
+	UPROPERTY(Transient) TMap<TWeakObjectPtr<UWidget>, ESlateVisibility> FooterVisibilityBeforePlateEdit;
 	void HandleButtonFocused(UCommonButtonBase* Button);
 
 	UPROPERTY(EditAnywhere, Category = "Input") FDataTableRowHandle SelectAction;
@@ -113,7 +113,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Input") FDataTableRowHandle EditPlateAction;
 
 	TArray<FUIActionBindingHandle> ActionHandles;
-	TWeakObjectPtr<UCommonButtonBase> CurrentButton;
+	UPROPERTY(Transient) TWeakObjectPtr<UCommonButtonBase> CurrentButton;
 
 	UPROPERTY(Transient) TObjectPtr<UGarageVM> GarageVM;
 	UPROPERTY(Transient) TObjectPtr<UCarBuildVM> CarBuildVM;
@@ -160,6 +160,9 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UKeepLastVehiclePopupUserWidget> KeepLastVehiclePopup;
 	/** "SAVE PLATE NUMBER?" (WBP_PlateConfirmPopup), opened by Save while editing the plate. */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UPlateConfirmPopupUserWidget> PlateConfirmPopup;
+	/** Writes the StartCarIndex car of CarsData to CarBuildVM (localized class / index texts). */
+	void WriteStartCarToVM();
+
 	/** DA_Cars: used to count usable vehicles before opening Sell Car. */
 	UPROPERTY(EditAnywhere, Category = "Garage") TObjectPtr<UCarDataAsset> CarsData;
 	int32 GetUsableVehicleCount() const;
@@ -186,13 +189,17 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Texts") FText CarWashCompleteText = NSLOCTEXT("Garage", "CarWashComplete", "Car wash complete");
 	UPROPERTY(EditAnywhere, Category = "Texts") FText EditPlateTitleText = NSLOCTEXT("Garage", "EditPlateTitle", "EDIT PLATE");
 	UPROPERTY(EditAnywhere, Category = "Texts") FText GarageTitleText = NSLOCTEXT("Garage", "GarageTitle", "GARAGE");
-	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartBuildIndex = NSLOCTEXT("Garage", "BuildIdx", "01 / YOUR CURRENT BUILD");
-	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartCarName = NSLOCTEXT("Garage", "CarName", "LADA PRIORA");
-	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartCarClass = NSLOCTEXT("Garage", "CarClass", "STARTER / CLASS D");
-	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartCountry = NSLOCTEXT("Garage", "Country", "RUS");
-	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartRating = NSLOCTEXT("Garage", "Rating", "D 100");
-	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartPlateNumber = NSLOCTEXT("Garage", "Plate", "68 SF 569");
-	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartPlateCountryCode = NSLOCTEXT("Garage", "PlateCC", "AM");
+	/** Car of CarsData shown at start; its name / class / rating replace the Start texts below. */
+	UPROPERTY(EditAnywhere, Category = "Start Values", meta = (ClampMin = "0")) int32 StartCarIndex = 0;
+	/** "{0} / YOUR CURRENT BUILD" ({0} = 01, 02, ...). */
+	UPROPERTY(EditAnywhere, Category = "Texts") FText BuildIndexFormat = NSLOCTEXT("Garage", "BuildIdxFormat", "{0} / YOUR CURRENT BUILD");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartBuildIndex = INVTEXT("01 / YOUR CURRENT BUILD");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartCarName = INVTEXT("LADA PRIORA");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartCarClass = INVTEXT("STARTER / CLASS D");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartCountry = INVTEXT("RUS");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartRating = INVTEXT("D 100");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartPlateNumber = INVTEXT("68 SF 569");
+	UPROPERTY(EditAnywhere, Category = "Start Values") FText StartPlateCountryCode = INVTEXT("AM");
 
 	// --- Values
 	UPROPERTY(EditAnywhere, Category = "Texts") FText ExitGarageFormat = NSLOCTEXT("Garage", "ExitGarage", "{0} / Exit Garage");

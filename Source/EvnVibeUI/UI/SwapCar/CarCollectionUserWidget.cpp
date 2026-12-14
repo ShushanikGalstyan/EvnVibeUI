@@ -2,7 +2,6 @@
 #include "CarDataAsset.h"
 #include "CarCardButtonBase.h"
 #include "UI/Widgets/KeyHintUserWidget.h"
-#include "UI/Common/UIDebug.h"
 #include "Components/TextBlock.h"
 #include "Components/PanelWidget.h"
 #include "Components/ScrollBox.h"
@@ -119,10 +118,6 @@ void UCarCollectionUserWidget::RebuildCards()
 		{
 			for (const int32 CarIndex : VisibleIndices) { AddCard(CarIndex); }
 		}
-		else if (!IsDesignTime())
-		{
-			UIPrint(TEXT("Car collection: CardClass is not set"), FColor::Red);
-		}
 	}
 
 	// The first card is always selected after the list is (re)built.
@@ -160,7 +155,10 @@ void UCarCollectionUserWidget::AddCard(int32 CarIndex)
 		if (FSlateApplication::IsInitialized() && FSlateApplication::Get().GetPressedMouseButtons().Num() > 0) { return; }
 		if (SelectedIndex != CarIndex) { SelectCar(CarIndex); }
 	});
-	PanelCards->AddChild(Card);
+	if (IsValid(PanelCards))
+	{
+		PanelCards->AddChild(Card);
+	}
 	Cards.Add(Card);
 }
 

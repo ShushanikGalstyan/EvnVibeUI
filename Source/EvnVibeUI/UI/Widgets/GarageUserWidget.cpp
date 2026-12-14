@@ -2,7 +2,6 @@
 #include "UI/VMs/GarageVM.h"
 #include "UI/VMs/ServiceVM.h"
 #include "UI/VMs/CarBuildVM.h"
-#include "UI/Common/UIDebug.h"
 #include "UI/Widgets/MenuButtonBase.h"
 #include "UI/Widgets/ServiceButtonBase.h"
 #include "UI/Widgets/StatUserWidget.h"
@@ -110,7 +109,22 @@ void UGarageUserWidget::CreateVMs()
 		CarBuildVM->SetRating(StartRating);
 		CarBuildVM->SetPlateNumber(StartPlateNumber);
 		CarBuildVM->SetPlateCountryCode(StartPlateCountryCode);
+		WriteStartCarToVM();
 	}
+}
+
+void UGarageUserWidget::WriteStartCarToVM()
+{
+	if (!IsValid(CarBuildVM) || !IsValid(CarsData) || !CarsData->Cars.IsValidIndex(StartCarIndex))
+	{
+		return;
+	}
+	const FCarInfo& Car = CarsData->Cars[StartCarIndex];
+	CarBuildVM->SetBuildIndex(FText::Format(BuildIndexFormat, FText::FromString(FString::Printf(TEXT("%02d"), StartCarIndex + 1))));
+	CarBuildVM->SetCarName(FText::FromString(Car.CarName.ToString().ToUpper()));
+	CarBuildVM->SetCarClass(Car.GetClassText());
+	CarBuildVM->SetCountry(Car.Country);
+	CarBuildVM->SetRating(Car.GetRatingText());
 }
 
 void UGarageUserWidget::BindVMsToViews()
@@ -239,7 +253,6 @@ void UGarageUserWidget::HandleMenuButtonSelected(UMenuButtonBase* Button)
 	{
 		ExitKey->SetActionText(FText::Format(ExitGarageFormat, FText::FromString(ToTitleCase(Button->GetLabel().ToString()))));
 	}
-	UIPrint(FString::Printf(TEXT("Selected: %s"), *Button->GetLabel().ToString()));
 }
 
 void UGarageUserWidget::HandleButtonFocused(UCommonButtonBase* Button)
@@ -254,7 +267,6 @@ void UGarageUserWidget::HandleSelectAction()
 	// Popup open -> E is the popup's Confirm, not the Garage's.
 	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) { RepairPopup->Confirm(); return; }
 	if (IsPlateConfirmOpen()) { return; } // the popup has its own keys
-	UIPrint(FString::Printf(TEXT("Input: Select [E] -> %s"), CurrentButton.IsValid() ? *CurrentButton->GetName() : TEXT("none")), FColor::Green);
 	if (void (ThisClass::* const* Handler)() = ButtonHandlers.Find(CurrentButton)) { (this->**Handler)(); }
 }
 
@@ -264,15 +276,12 @@ void UGarageUserWidget::HandleBackAction()
 	if (IsValid(RepairPopup) && RepairPopup->IsActivated()) { RepairPopup->Cancel(); return; }
 	if (IsValid(KeepLastVehiclePopup) && KeepLastVehiclePopup->IsActivated()) { KeepLastVehiclePopup->Cancel(); return; }
 	if (bEditingPlate) { HandleCancelPlate(); return; }
-	UMenuButtonBase* Sel = GetSelectedMenuButton();
-	UIPrint(FString::Printf(TEXT("Input: Back [ESC] -> %s / Exit Garage"), IsValid(Sel) ? *ToTitleCase(Sel->GetLabel().ToString()) : TEXT("?")), FColor::Orange);
 	OnMenuAction(ExitGarageActionName);
 }
 
 void UGarageUserWidget::HandleEditPlateAction()
 {
 	if (IsAnyPopupOpen()) { return; } // no plate editing behind a popup
-	UIPrint(TEXT("Input: EditPlate [P] -> edit license plate"), FColor::Yellow);
 	EnterPlateEdit();
 }
 
@@ -293,7 +302,6 @@ void UGarageUserWidget::ExitPlateEdit(bool bSave)
 {
 	if (!bEditingPlate) { return; }
 	bEditingPlate = false;
-	UIPrint(bSave ? TEXT("Edit plate: save") : TEXT("Edit plate: cancel"), bSave ? FColor::Green : FColor::Orange);
 	if (IsValid(CurrentBuildUserWidget)) { CurrentBuildUserWidget->EndPlateEdit(bSave); }
 	if (IsValid(GlobalHeader)) { GlobalHeader->SetTitle(GarageTitleText); }
 	SetFooterMode(false);
@@ -315,7 +323,6 @@ void UGarageUserWidget::HandleSavePlate()
 
 	if (!IsValid(PlateConfirmPopup))
 	{
-		UIPrint(TEXT("Edit plate: PlateConfirmPopup not bound in WBP_Garage"), FColor::Red);
 		return;
 	}
 
@@ -373,7 +380,6 @@ UWidget* UGarageUserWidget::NativeGetDesiredFocusTarget() const
 void UGarageUserWidget::HandleRideClicked()
 {
 	if (IsValid(RideButtonBase)) { RideButtonBase->SelectExclusive(); }
-	UIPrint(TEXT("Button: Ride"));
 	OnMenuAction(RideActionName);
 }
 int32 UGarageUserWidget::GetUsableVehicleCount() const
@@ -402,7 +408,6 @@ bool UGarageUserWidget::SelectOrConfirm(UMenuButtonBase* Button)
 	if (Button->GetSelected() && !bSelectedThisFrame) { return true; }
 
 	Button->SelectExclusive();
-	UIPrint(FString::Printf(TEXT("Button: %s selected"), *Button->GetLabel().ToString()));
 	return false;
 }
 
@@ -410,7 +415,6 @@ void UGarageUserWidget::HandleSwapCarClicked()
 {
 	// 1st press (click or E) only selects SWAP CAR; pressing it again while selected opens Swap Car.
 	if (!SelectOrConfirm(SwapCarButtonBase)) { return; }
-	UIPrint(TEXT("Button: SwapCar -> open"));
 	OnMenuAction(SwapCarActionName);
 	OnSwapCarRequested.Broadcast();
 }
@@ -418,7 +422,6 @@ void UGarageUserWidget::HandleCustomizeClicked()
 {
 	// 1st press only selects CUSTOMIZE; pressing it again while selected opens Customize.
 	if (!SelectOrConfirm(CustomizeButtonBase)) { return; }
-	UIPrint(TEXT("Button: Customize -> open"));
 	OnMenuAction(CustomizeActionName);
 	OnCustomizeRequested.Broadcast();
 }
@@ -431,28 +434,22 @@ void UGarageUserWidget::HandleSellCarClicked()
 	const int32 Usable = GetUsableVehicleCount();
 	if (Usable <= 1 && IsValid(KeepLastVehiclePopup))
 	{
-		UIPrint(TEXT("Button: SellCar -> blocked (last usable vehicle)"), FColor::Orange);
 		KeepLastVehiclePopup->SetUsableVehicleCount(Usable);
 		KeepLastVehiclePopup->ActivateWidget();
 		return;
 	}
-	UIPrint(TEXT("Button: SellCar -> open"));
 	OnMenuAction(SellCarActionName);
 	OnSellCarRequested.Broadcast();
 }
 
 void UGarageUserWidget::HandleRepairClicked()
 {
-	UIPrint(TEXT("Button: Repair"));
-	if (IsValid(RepairVM) && RepairVM->GetPercent() >= 1.f)
-	{
-		UIPrint(TEXT("Repair: already at 100%"), FColor::Orange); // nothing to repair -> no popup
-	}
-	else if (IsValid(RepairPopup))
+	const bool bNeedsRepair = !IsValid(RepairVM) || RepairVM->GetPercent() < 1.f;
+	if (bNeedsRepair && IsValid(RepairPopup))
 	{
 		RepairPopup->ActivateWidget(); // popup handles the payment
 	}
-	else
+	else if (bNeedsRepair)
 	{
 		TryBuyService(RepairVM, RepairCompleteText);
 	}
@@ -461,7 +458,6 @@ void UGarageUserWidget::HandleRepairClicked()
 
 void UGarageUserWidget::HandleCarWashClicked()
 {
-	UIPrint(TEXT("Button: CarWash"));
 	TryBuyService(CarWashVM, CarWashCompleteText);
 	OnMenuAction(CarWashActionName);
 }
@@ -479,7 +475,6 @@ void UGarageUserWidget::ShowStatusInfo(const FText& InStatus)
 {
 	if (IsValid(TextStatus)) { TextStatus->SetText(InStatus); }
 	if (IsValid(ShowStatusInfoAnim)) { PlayAnimation(ShowStatusInfoAnim, 0.f, 1, EUMGSequencePlayMode::Forward); }
-	UIPrint(InStatus.ToString(), FColor::Green);
 }
 
 void UGarageUserWidget::ShowPlateSaved(int32 Cost)

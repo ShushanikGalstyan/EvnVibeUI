@@ -1,7 +1,6 @@
 #include "LicensePlateUserWidget.h"
 #include "UI/VMs/CarBuildVM.h"
 #include "UI/Common/EvnMVVM.h"
-#include "UI/Common/UIDebug.h"
 #include "UI/Widgets/KeyHintUserWidget.h"
 #include "Components/TextBlock.h"
 #include "Components/EditableText.h"
@@ -49,7 +48,6 @@ void ULicensePlateUserWidget::BeginEdit()
 
 void ULicensePlateUserWidget::HandleCommitted(const FText& Text, ETextCommit::Type CommitMethod)
 {
-	UIPrint(FString::Printf(TEXT("LicensePlate committed: %s"), *Text.ToString()), FColor::Yellow);
 	if (!IsValid(VM)) { return; }
 	if (CommitMethod == ETextCommit::OnCleared) { Refresh(); return; }
 	FString S = Text.ToString().ToUpper().TrimStartAndEnd().Left(MaxLength);

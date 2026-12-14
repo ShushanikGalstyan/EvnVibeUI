@@ -6,7 +6,6 @@
 #include "UI/VMs/CarBuildVM.h"
 #include "UI/Common/EvnFormat.h"
 #include "UI/Common/EvnMVVM.h"
-#include "UI/Common/UIDebug.h"
 #include "Components/TextBlock.h"
 #include "Components/WidgetSwitcher.h"
 #include "Engine/DataTable.h"
@@ -142,7 +141,6 @@ void URepairPopupUserWidget::HandleConfirmClicked()
 	if (!IsValid(GarageVM) || !IsValid(ServiceVM)) { return; }
 	if (GarageVM->GetMoney() < ServiceVM->GetPrice() || ServiceVM->GetPercent() >= 1.f)
 	{
-		UIPrint(TEXT("Repair: not enough money or already at 100%"), FColor::Red);
 		return;
 	}
 
@@ -151,13 +149,11 @@ void URepairPopupUserWidget::HandleConfirmClicked()
 
 	if (IsValid(WidgetSwitcherContent)) { WidgetSwitcherContent->SetActiveWidgetIndex(ContentIndexRepaired); }
 	UpdateConfirmPrice();
-	UIPrint(TEXT("Repair complete"), FColor::Green);
 	OnRepaired.Broadcast();
 }
 
 void URepairPopupUserWidget::HandleCancelClicked()
 {
-	UIPrint(TEXT("Repair popup: cancel"), FColor::Orange);
 	Close();
 }
 
