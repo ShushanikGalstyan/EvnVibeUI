@@ -41,11 +41,6 @@ void ULicensePlateUserWidget::SetEditAction(const FDataTableRowHandle& InAction)
 	if (IsValid(EditKey)) { EditKey->SetInputAction(InAction); }
 }
 
-void ULicensePlateUserWidget::BeginEdit()
-{
-	if (IsValid(EditableTextPlate)) { EditableTextPlate->SetKeyboardFocus(); }
-}
-
 void ULicensePlateUserWidget::HandleCommitted(const FText& Text, ETextCommit::Type CommitMethod)
 {
 	if (!IsValid(VM)) { return; }

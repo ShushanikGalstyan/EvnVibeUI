@@ -89,7 +89,7 @@ void UPaintPanelUserWidget::BuildSwatches()
 	{
 		UColorSwatchButtonBase* S = CreateWidget<UColorSwatchButtonBase>(this, SwatchClass);
 		if (!IsValid(S)) { continue; }
-		S->SetPaintColor(Colors[i], i);
+		S->SetPaintColor(Colors[i]);
 		if (UHorizontalBoxSlot* HSlot = HorizontalBoxColors->AddChildToHorizontalBox(S))
 		{
 			HSlot->SetPadding(FMargin(i == 0 ? 0.f : SwatchPadding, 0.f, SwatchPadding, 0.f));

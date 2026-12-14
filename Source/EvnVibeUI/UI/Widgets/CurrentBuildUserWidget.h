@@ -20,7 +20,6 @@ class EVNVIBEUI_API UCurrentBuildUserWidget : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable) void SetVM(UCarBuildVM* InVM);
-	UFUNCTION(BlueprintPure) ULicensePlateUserWidget* GetLicensePlate() const { return LicensePlateUserWidget; }
 	UFUNCTION(BlueprintPure) UEditPlateNumberUserWidget* GetEditPlateNumber() const { return EditPlateNumber; }
 	/** Plate in the editor ("68 SF 569"); empty without the editor. */
 	UFUNCTION(BlueprintPure) FString GetEditedPlate() const;

@@ -18,9 +18,7 @@ class EVNVIBEUI_API UColorSwatchButtonBase : public UCommonButtonBase
 public:
 	UColorSwatchButtonBase(const FObjectInitializer& ObjectInitializer);
 
-	UFUNCTION(BlueprintCallable) void SetPaintColor(const FPaintColor& InColor, int32 InIndex);
-	UFUNCTION(BlueprintPure) const FPaintColor& GetPaintColor() const { return PaintColor; }
-	UFUNCTION(BlueprintPure) int32 GetIndex() const { return Index; }
+	UFUNCTION(BlueprintCallable) void SetPaintColor(const FPaintColor& InColor);
 	/** Selected look without broadcasting a click. */
 	UFUNCTION(BlueprintCallable) void SetSwatchSelected(bool bInSelected);
 
@@ -31,7 +29,6 @@ protected:
 	void UpdateVisuals();
 
 	UPROPERTY(EditAnywhere, Category = "Swatch") FPaintColor PaintColor;
-	UPROPERTY(Transient) int32 Index = INDEX_NONE;
 
 	/** Color rectangle (tinted with PaintColor.Color; the Custom swatch keeps its own brush). */
 	UPROPERTY(meta = (BindWidgetOptional)) TObjectPtr<UImage> ImageSwatch;

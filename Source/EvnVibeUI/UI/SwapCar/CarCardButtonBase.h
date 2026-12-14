@@ -29,7 +29,6 @@ public:
 	UCarCardButtonBase(const FObjectInitializer& ObjectInitializer);
 
 	UFUNCTION(BlueprintCallable) void SetCar(const FCarInfo& InCar, ECarCardTopText InTopText = ECarCardTopText::Rating);
-	UFUNCTION(BlueprintPure) const FCarInfo& GetCar() const { return Car; }
 
 	/** Selects this card and deselects all the others. */
 	UFUNCTION(BlueprintCallable) void SelectExclusive();

@@ -18,7 +18,6 @@ class EVNVIBEUI_API UTabButtonBase : public UCommonButtonBase
 public:
 	UTabButtonBase(const FObjectInitializer& ObjectInitializer);
 
-	UFUNCTION(BlueprintPure) ESwapCarFilter GetFilter() const { return Filter; }
 	UFUNCTION(BlueprintCallable) void SetLabel(const FText& InText);
 	UFUNCTION(BlueprintCallable) void SetTabActive(bool bInActive);
 
@@ -26,7 +25,6 @@ protected:
 	virtual void NativePreConstruct() override;
 	void UpdateVisuals();
 
-	UPROPERTY(EditAnywhere, Category = "Tab") ESwapCarFilter Filter = ESwapCarFilter::All;
 	UPROPERTY(EditAnywhere, Category = "Tab") bool bTabActive = false;
 	UPROPERTY(Transient) FText LabelText;
 

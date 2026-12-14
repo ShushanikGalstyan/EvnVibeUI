@@ -19,7 +19,6 @@ class EVNVIBEUI_API ULicensePlateUserWidget : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable) void SetVM(UCarBuildVM* InVM);
-	UFUNCTION(BlueprintCallable) void BeginEdit();
 	UFUNCTION(BlueprintCallable) void SetEditAction(const FDataTableRowHandle& InAction);
 
 protected:

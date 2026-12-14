@@ -32,7 +32,6 @@ public:
 	UFUNCTION(BlueprintCallable) void SetCustomColor(const FLinearColor& InColor);
 
 	UFUNCTION(BlueprintPure) FLinearColor GetPreviewColor() const;
-	UFUNCTION(BlueprintPure) EPaintFinish GetPreviewFinish() const { return PreviewFinish; }
 	UFUNCTION(BlueprintPure) UWidget* GetSelectedSwatch() const;
 
 	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnPaintChanged, const FLinearColor&, EPaintFinish);
