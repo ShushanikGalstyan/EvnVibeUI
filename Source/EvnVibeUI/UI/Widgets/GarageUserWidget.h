@@ -55,7 +55,6 @@ protected:
 
 	/** Selected menu button changed -> footer becomes "<LABEL> / Exit Garage". */
 	void HandleMenuButtonSelected(UMenuButtonBase* Button);
-	UMenuButtonBase* GetSelectedMenuButton() const;
 	FDelegateHandle MenuSelectedHandle;
 	/** Button + frame of the last menu selection: the click that selects a button must not also open its screen. */
 	UPROPERTY(Transient) TWeakObjectPtr<UMenuButtonBase> LastSelectedButton;

@@ -227,15 +227,6 @@ void UGarageUserWidget::NativeDestruct()
 	Super::NativeDestruct();
 }
 
-UMenuButtonBase* UGarageUserWidget::GetSelectedMenuButton() const
-{
-	for (UMenuButtonBase* B : GetMenuButtons())
-	{
-		if (IsValid(B) && B->GetSelected()) { return B; }
-	}
-	return nullptr;
-}
-
 TArray<UMenuButtonBase*> UGarageUserWidget::GetMenuButtons() const
 {
 	return { RideButtonBase, SwapCarButtonBase, CustomizeButtonBase, SellCarButtonBase };
